@@ -10,8 +10,14 @@ import { queryClient } from "./app/queryClient";
 import { LanguageProvider } from "./context/Languagecontext";
 import { UserAuthProvider } from "./context/UserAuthContext";
 import { AdminAuthProvider } from "./context/AdminAuthContext";
+import { useEffect } from "react";
+import { initAnalytics } from "./utils/analytics";
 
 function App() {
+  useEffect(() => {
+    initAnalytics();
+  }, []);
+
   return (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>

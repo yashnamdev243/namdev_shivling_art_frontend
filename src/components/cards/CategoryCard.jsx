@@ -158,6 +158,7 @@ import { ArrowRightOutlined } from "@ant-design/icons";
 
 import { ROUTES } from "../../config/routes";
 import { getFileUrl } from "../../utils/fileUrl";
+import { categoryPath } from "../../utils/seo";
 
 export default function CategoryCard({ category }) {
   const name = category?.name || "Category";
@@ -173,7 +174,7 @@ export default function CategoryCard({ category }) {
       className="h-full"
     >
       <Link
-        to={`${ROUTES.products}?category=${encodeURIComponent(name)}`}
+        to={categoryPath(category)}
         className="group relative block overflow-hidden rounded-[4px] border border-[#1C1A17]/[0.06] bg-white shadow-[0_4px_20px_rgba(28,26,23,0.05)] transition-all duration-500 hover:shadow-[0_25px_60px_rgba(28,26,23,0.14)] sm:rounded-[8px]"
       >
         {/* Image */}

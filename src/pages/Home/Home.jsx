@@ -1,4 +1,3 @@
-import { Helmet } from "react-helmet-async";
 import Hero from "../../components/home/Hero";
 import Categories from "../../components/home/Categories";
 import FeaturedProducts from "../../components/home/FeaturedProducts";
@@ -10,64 +9,34 @@ import ContactCTA from "../../components/home/ContactCTA";
 import Seo from "../../components/common/Seo";
 import { SEO_CONTENT } from "../../config/content";
 import { useContent } from "../../context/LanguageContext";
-
-const SITE_URL = import.meta.env.VITE_SITE_URL || "https://yourdomain.com";
+import { SITE } from "../../config/constants";
 
 export default function Home() {
   const seo = useContent(SEO_CONTENT.home);
   return (
     <>
-      <Helmet>
-        <title>
-          Namdev Narmadeshwar Shivling Art | Authentic Narmadeshwar Shivling
-          Manufacturer
-        </title>
-        <meta
-          name="description"
-          content="Namdev Narmadeshwar Shivling Art crafts authentic Narmadeshwar Shivlings from sacred Narmada River stones in Bakawan, Khargone, Madhya Pradesh. 100+ years of heritage, temple orders, wholesale supply, and worldwide shipping."
-        />
-        <meta
-          name="keywords"
-          content="Narmadeshwar Shivling, Authentic Narmadeshwar Shivling, Banalinga Shivling, Narmada Shivling, Shivling Manufacturer India, Temple Shivling, Marble Shivling, Bakawan Shivling, Khargone Shivling"
-        />
-        <link rel="canonical" href={SITE_URL} />
-
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content="Namdev Narmadeshwar Shivling Art" />
-        <meta
-          property="og:description"
-          content="Authentic Narmadeshwar Shivlings handcrafted from sacred Narmada River stones. 100+ years of traditional craftsmanship."
-        />
-        <meta property="og:url" content={SITE_URL} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Namdev Narmadeshwar Shivling Art" />
-        <meta
-          name="twitter:description"
-          content="Authentic Narmadeshwar Shivlings — 100+ Years Heritage"
-        />
-
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Organization",
-            name: "Namdev Narmadeshwar Shivling Art",
-            url: SITE_URL,
-            logo: `${SITE_URL}/logo.png`,
-            description:
-              "Manufacturer of Authentic Narmadeshwar Shivlings from sacred Narmada River stones.",
-            address: {
-              "@type": "PostalAddress",
-              addressLocality: "Bakawan",
-              addressRegion: "Madhya Pradesh",
-              addressCountry: "India",
-            },
-          })}
-        </script>
-      </Helmet>
       <Seo
         title={seo.title}
         description={seo.description}
         keywords={seo.keywords}
+        path="/"
+        schema={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: SITE.name,
+            url: SITE.url,
+            logo: `${SITE.url}/NamdevLogo.webp`,
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: "Post Mardana",
+              addressLocality: "Mardana",
+              addressRegion: "Madhya Pradesh",
+              postalCode: "451113",
+              addressCountry: "IN",
+            },
+          },
+        ]}
       />
 
       <main className="relative overflow-hidden bg-gradient-to-b from-[#FBF7EF] via-white to-[#F5F0E6]">

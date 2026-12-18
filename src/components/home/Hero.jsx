@@ -14,7 +14,7 @@ import { SITE } from "../../config/constants";
 import { HERO_CONTENT } from "../../config/content";
 import { useContent } from "../../context/LanguageContext";
 import { ROUTES } from "../../config/routes";
-import bgImage from "/background.png";
+import bgImage from "/shivling-background.webp";
 import { FaOm } from "react-icons/fa";
 
 const isVideoFile = (src) => Boolean(src) && /\.(mp4|webm|ogg|mov)$/i.test(src);
@@ -26,9 +26,26 @@ export default function Hero({ staticImage = bgImage }) {
   const t = useContent(HERO_CONTENT);
 
   return (
-    <section className="relative min-h-screen sm:h-screen sm:min-h-[700px] overflow-hidden bg-[#15130F] pt-24 sm:pt-14">
-      <div className="absolute inset-0">
-        {isLoading ? (
+    <section className="relative isolate min-h-[100svh] w-full overflow-hidden bg-[#15130F] pt-24 sm:h-screen sm:min-h-[700px] sm:pt-14">
+      <picture className="pointer-events-none absolute inset-0 z-0">
+        {/* Mobile Image */}
+        <source
+          media="(max-width: 639px)"
+          srcSet="/golden-hour-shiva-lingam-mobile.png"
+        />
+
+        {/* Tablet & Desktop Image */}
+        <img
+          src={staticImage}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          fetchPriority="high"
+          className="h-full w-full object-cover object-center"
+        />
+      </picture>
+      <div className="absolute inset-0 z-[1]">
+        {isLoading && slides.length > 0 ? (
           <div className="flex h-full w-full items-center justify-center bg-[#15130F]">
             <Skeleton.Image
               active
@@ -62,14 +79,14 @@ export default function Hero({ staticImage = bgImage }) {
                       muted
                       loop
                       playsInline
-                      className="h-full w-full object-cover brightness-[0.92] contrast-[1.04] saturate-[0.96]"
+                      className="h-full w-full object-contain brightness-[0.92] contrast-[1.04] saturate-[0.96] sm:object-cover"
                     >
                       <source src={src} type="video/mp4" />
                     </video>
                   ) : (
                     <img
                       src={src}
-                      className="h-full w-full object-cover brightness-[0.92] contrast-[1.04] saturate-[0.96]"
+                      className="h-full w-full object-contain brightness-[0.92] contrast-[1.04] saturate-[0.96] sm:object-cover"
                       alt={item.name}
                       loading="eager"
                     />
@@ -78,14 +95,7 @@ export default function Hero({ staticImage = bgImage }) {
               );
             })}
           </Swiper>
-        ) : (
-          /* Static fallback image */
-          <img
-            src={staticImage}
-            alt="Namdev Narmadeshwar Shivling"
-            className="h-full w-full object-cover object-[58%_center] brightness-[0.92] contrast-[1.04] saturate-[0.96] sm:object-center"
-          />
-        )}
+        ) : null}
       </div>
 
       {/* Cinematic layered overlays — readability + atmosphere, product stays visible */}

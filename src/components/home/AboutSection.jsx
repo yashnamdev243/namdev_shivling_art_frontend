@@ -230,7 +230,7 @@ export default function AboutSection() {
                   src={heroImageSrc}
                   onError={() => setImageFailed(true)}
                   loading="lazy"
-                  alt="Namdev Narmadeshwar Shivling Art - Authentic Narmadeshwar Shivling Manufacturer in Bakawan Khargone Madhya Pradesh"
+                  alt="Namdev Narmadeshwar Shivling Art workshop in Mardana, Barwah, Khargone, Madhya Pradesh"
                   className="h-[320px] w-full rounded-[18px] object-cover transition duration-700 hover:scale-[1.03] sm:h-[450px] sm:rounded-[24px] lg:h-[620px]"
                 />
               )}

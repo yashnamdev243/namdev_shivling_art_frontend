@@ -8,7 +8,7 @@ export const SITE = {
   description:
     "Namdev Narmadeshwar Shivling Art is a trusted, multi-generation manufacturer of authentic Narmadeshwar (Banalinga) Shivlings, Shiv Parivar idols and pooja accessories, handcrafted from sacred Narmada River stones in Mardana, Barwah, Khargone, Madhya Pradesh.",
 
-  url: import.meta.env.VITE_SITE_URL || "https://yourdomain.com",
+  url: import.meta.env.VITE_SITE_URL || "",
 
   // Founder / current custodian — used in structured data and the
   // bilingual heritage story on the About page.

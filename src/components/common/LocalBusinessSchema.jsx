@@ -61,12 +61,12 @@ export default function LocalBusinessSchema() {
 
     url: SITE.url,
 
-    image: `${SITE.url}/images/logo.png`,
+    image: `${SITE.url}/NamdevLogo.webp`,
 
-    logo: `${SITE.url}/images/logo.png`,
+    logo: `${SITE.url}/NamdevLogo.webp`,
 
     description:
-      "Manufacturer and exporter of authentic Narmadeshwar Shivlings, Marble Shivlings, Temple Shivlings, Shiva Idols, Religious Sculptures and custom handcrafted Shivlings.",
+      "Workshop offering Narmadeshwar Shivlings and sacred sculptures crafted from Narmada river stones, plus related puja and temple items.",
 
     telephone: SITE.phone,
 
@@ -74,17 +74,11 @@ export default function LocalBusinessSchema() {
 
     address: {
       "@type": "PostalAddress",
-      streetAddress: SITE.address,
-      addressLocality: "Bakawan",
+      streetAddress: "Post Mardana",
+      addressLocality: "Mardana",
       addressRegion: "Madhya Pradesh",
       postalCode: "451113",
       addressCountry: "IN",
-    },
-
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 22.169555,
-      longitude: 75.8461086,
     },
 
     openingHoursSpecification: [
@@ -105,23 +99,13 @@ export default function LocalBusinessSchema() {
 
     priceRange: "$$",
 
-    areaServed: [
-      "India",
-      "USA",
-      "Canada",
-      "Australia",
-      "United Kingdom",
-      "Worldwide",
-    ],
+    areaServed: ["India"],
 
     hasMap: "https://maps.app.goo.gl/2jWrqE3ATYfnKpQU7",
 
-    sameAs: [
-      SITE.social.facebook,
-      SITE.social.instagram,
-      SITE.social.youtube,
-      SITE.social.whatsapp,
-    ],
+    sameAs: Object.values(SITE.social).filter(
+      (value) => typeof value === "string" && !value.includes("your"),
+    ),
   };
 
   return (

@@ -14,6 +14,7 @@ const Gallery = lazy(() => import("../pages/Gallery/Gallery"));
 const Contact = lazy(() => import("../pages/Contact/Contact"));
 const Wishlist = lazy(() => import("../pages/Products/Wishlist"));
 const NotFound = lazy(() => import("../pages/NotFound/NotFound"));
+const SEOInfoPage = lazy(() => import("../pages/Info/SEOInfoPage"));
 
 const Login = lazy(() => import("../pages/Auth/Login"));
 const Register = lazy(() => import("../pages/Auth/Register"));
@@ -67,8 +68,10 @@ function AppRoutesInner() {
             <Route index element={<Products />} />
             <Route path=":id" element={<ProductDetails />} />
           </Route>
+          <Route path="categories/:slug" element={<Products />} />
           <Route path="gallery" element={<Gallery />} />
           <Route path="contact" element={<Contact />} />
+          <Route path=":slug" element={<SEOInfoPage />} />
           <Route path="wishlist" element={<Wishlist />} />
         </Route>
 

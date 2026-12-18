@@ -28,6 +28,8 @@ import ProductReviewList from "../../components/product/ProductReviewList";
 import useProductLike from "../../hooks/useProductLike";
 import useProductReviews from "../../hooks/useProductReviews";
 import CouponApplyBox from "../../components/coupon/CouponApplyBox";
+import { slugify } from "../../utils/seo";
+import { trackEvent } from "../../utils/analytics";
 
 // Standard size bands we can craft to order, from small home-worship
 // pieces up to full temple installations. "Custom" opens a bespoke
@@ -48,7 +50,13 @@ const SIZE_OPTIONS = [
 
 export default function ProductDetails() {
   const { id } = useParams();
-  const { data: product, isLoading, isError, error, refetch } = useProduct(id);
+  const { data: catalogData } = useProducts({ limit: 1000 });
+  const catalog = catalogData?.products || catalogData?.data || catalogData || [];
+  const matchedCatalogProduct = catalog.find((item) =>
+    [item.slug, item._id, item.id].some((value) => value && String(value) === id),
+  ) || catalog.find((item) => item.name && slugify(item.name) === id);
+  const productIdentifier = matchedCatalogProduct?._id || matchedCatalogProduct?.id || id;
+  const { data: product, isLoading, isError, error, refetch } = useProduct(productIdentifier);
   const { data: relatedData } = useProducts({
     category: product?.category,
     limit: 4,
@@ -131,11 +139,42 @@ export default function ProductDetails() {
     "Trusted Customer Support",
   ];
 
+  const productUrl = `${SITE.url}/products/${encodeURIComponent(product.slug || productId)}`;
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description || undefined,
+    image: gallery,
+    sku: product.sku || product._id || product.id,
+    brand: { "@type": "Brand", name: SITE.name },
+    offers: typeof product.price === "number" ? {
+      "@type": "Offer",
+      url: productUrl,
+      priceCurrency: "INR",
+      price: product.price,
+      availability: product.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+    } : undefined,
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
+      { "@type": "ListItem", position: 2, name: "Products", item: `${SITE.url}/products` },
+      { "@type": "ListItem", position: 3, name: product.name, item: productUrl },
+    ],
+  };
+
   return (
     <>
       <Seo
         title={product.name}
         description={product.description || `${product.name} — ${SITE.name}`}
+        path={`/products/${encodeURIComponent(product.slug || productId)}`}
+        image={gallery[0]}
+        type="product"
+        schema={[productSchema, breadcrumbSchema]}
       />
 
       <section className="relative overflow-hidden bg-gradient-to-b from-[#FBF7EF] via-white to-white px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-28">
@@ -157,7 +196,9 @@ export default function ProductDetails() {
               <div className="overflow-hidden rounded-[4px] bg-[#F7F2E7] sm:rounded-[8px]">
                 <img
                   src={gallery[activeImage] || "https://placehold.co/800"}
-                  alt={product.name}
+                  alt={`${product.name} — ${product.category || "Namdev sacred sculpture"} view ${activeImage + 1}`}
+                  decoding="async"
+                  fetchPriority="high"
                   className="h-[320px] w-full object-cover transition duration-700 hover:scale-[1.04] sm:h-[450px] lg:h-[600px]"
                 />
               </div>
@@ -178,7 +219,9 @@ export default function ProductDetails() {
                     >
                       <img
                         src={img}
-                        alt=""
+                        alt={`${product.name} thumbnail ${i + 1}`}
+                        loading="lazy"
+                        decoding="async"
                         className="aspect-square w-full rounded-lg object-cover transition duration-500 group-hover:scale-105 sm:rounded-xl"
                       />
                     </button>
@@ -280,6 +323,7 @@ export default function ProductDetails() {
                   icon={<WhatsAppOutlined />}
                   href={whatsappHref}
                   target="_blank"
+                  onClick={() => trackEvent("whatsapp_enquiry", { product_name: product.name })}
                   className="!flex !h-11 !w-full !items-center !justify-center !gap-2 !rounded-2xl !border-none !bg-gradient-to-br !from-[#123524] !to-[#1A4A33] !px-6 !font-medium !text-[#F2E3C8] !shadow-none sm:!h-12 sm:!w-auto"
                 >
                   {selectedSize || isCustomSize
@@ -292,6 +336,7 @@ export default function ProductDetails() {
                     size="large"
                     icon={<PhoneOutlined />}
                     href={`tel:${SITE.phoneRaw}`}
+                    onClick={() => trackEvent("phone_enquiry", { product_name: product.name })}
                     className="!flex !h-11 !w-full !items-center !justify-center !gap-2 !rounded-2xl !border !border-[#1C1A17]/15 !px-6 !font-medium !text-[#1C1A17] !shadow-none hover:!border-[#A8823C]/50 hover:!text-[#A8823C] sm:!h-12 sm:!w-auto"
                   >
                     Call Now

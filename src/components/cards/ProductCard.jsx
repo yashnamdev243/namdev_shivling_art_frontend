@@ -11,6 +11,7 @@ import { getFileUrl } from "../../utils/fileUrl";
 import ShareProduct from "../common/ShareProduct";
 import ProductLikeButton from "../product/ProductLikeButton";
 import WishlistButton from "../product/WishlistButton";
+import { productPath } from "../../utils/seo";
 
 export default function ProductCard({ product }) {
   const id = product?._id || product?.id;
@@ -19,7 +20,7 @@ export default function ProductCard({ product }) {
 
   const inStock = product?.stock !== 0;
 
-  const detailsUrl = ROUTES.productDetails(id);
+  const detailsUrl = productPath(product);
 
   const absoluteUrl =
     typeof window !== "undefined"

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { Pagination } from "antd";
 
 import Seo from "../../components/common/Seo";
@@ -18,8 +18,10 @@ import {
 } from "../../config/content";
 
 import { useContent } from "../../context/LanguageContext";
+import { slugify } from "../../utils/seo";
 
 export default function Products() {
+  const { slug } = useParams();
   const [searchParams, setSearchParams] =
     useSearchParams();
 
@@ -120,6 +122,17 @@ export default function Products() {
     categoryData ||
     [];
 
+  useEffect(() => {
+    if (!slug || !categories.length) return;
+    const matched = categories.find(
+      (item) => {
+        const value = item.slug || item.name || item;
+        return slugify(value) === slug;
+      },
+    );
+    if (matched) setCategory(matched.name || matched);
+  }, [slug, categories]);
+
   function handleCategoryChange(value) {
     setCategory(value);
     setPage(1);
@@ -130,6 +143,13 @@ export default function Products() {
       title={seo.title}
       description={seo.description}
       keywords={seo.keywords}
+      path={slug ? `/categories/${slug}` : "/products"}
+      schema={{
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: slug ? category : seo.title,
+        description: seo.description,
+      }}
     />
   );
 

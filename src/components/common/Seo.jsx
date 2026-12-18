@@ -1,67 +1,68 @@
-// import { Helmet } from "react-helmet-async";
-// import { SITE } from "../../config/constants";
-
-// export default function Seo({ title, description, noIndex = false }) {
-//   const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
-//   return (
-//     <Helmet>
-//       <title>{fullTitle}</title>
-//       <meta name="description" content={description || SITE.description} />
-//       {noIndex && <meta name="robots" content="noindex, nofollow" />}
-//     </Helmet>
-//   );
-// }
-
 import { Helmet } from "react-helmet-async";
 import { SITE } from "../../config/constants";
-import { useLanguage } from "../../context/LanguageContext";
+import { useLanguage } from "../../context/Languagecontext";
 
-/**
- * Drop-in <title> / meta tag manager, now language-aware.
- *
- * - Sets <html lang="en"|"hi"> via Helmet so screen readers and Google both
- *   read the page in the right language.
- * - Emits hreflang alternates so Google can serve the right language to the
- *   right searcher instead of guessing (important once you have separate
- *   /hi routes, or even with a single URL that swaps content client-side).
- * - Accepts `keywords` per page — pull these straight from
- *   config/content.js -> SEO_CONTENT[page][language].
- *
- * USAGE
- *   const seo = useContent(SEO_CONTENT.about);
- *   <Seo title={seo.title} description={seo.description} keywords={seo.keywords} path="/about" />
- */
-export default function Seo({ title, description, keywords, noIndex = false, path = "" }) {
+function absoluteUrl(path = "") {
+  const configured = SITE.url && !SITE.url.includes("yourdomain")
+    ? SITE.url
+    : typeof window !== "undefined"
+      ? window.location.origin
+      : "";
+  if (!path) return configured || "";
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${configured}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+export default function Seo({
+  title,
+  description,
+  keywords,
+  noIndex = false,
+  path = "",
+  image,
+  type = "website",
+  schema,
+  alternatePaths,
+}) {
   const { language } = useLanguage();
-
-  const fullTitle = title || SITE.name;
+  const fullTitle = title ? (title.includes(SITE.name) ? title : `${title} | ${SITE.name}`) : SITE.name;
   const metaDescription = description || SITE.description;
-  const canonicalUrl = `${SITE.url}${path}`;
+  const canonicalUrl = absoluteUrl(path || (typeof window !== "undefined" ? window.location.pathname : ""));
+  const socialImage = image ? absoluteUrl(image) : absoluteUrl("/NamdevLogo.webp");
+  const schemas = Array.isArray(schema) ? schema : schema ? [schema] : [];
+  const gscVerification = import.meta.env.VITE_GSC_VERIFICATION;
 
   return (
-    <Helmet htmlAttributes={{ lang: language }}>
+    <Helmet htmlAttributes={{ lang: language === "hi" ? "hi-IN" : "en-IN" }}>
       <title>{fullTitle}</title>
+      {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
       <meta name="description" content={metaDescription} />
       {keywords && <meta name="keywords" content={keywords} />}
-      {noIndex && <meta name="robots" content="noindex, nofollow" />}
-
+      <meta name="robots" content={noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
       <link rel="canonical" href={canonicalUrl} />
-      {/* Same URL currently serves both languages client-side, so both
-          hreflang entries point at it. If you later split into /hi/... 
-          routes, point each alternate at its own URL instead. */}
-      <link rel="alternate" hrefLang="en" href={canonicalUrl} />
-      <link rel="alternate" hrefLang="hi" href={canonicalUrl} />
+
+      <link rel="alternate" hrefLang="en-IN" href={alternatePaths?.en || canonicalUrl} />
+      <link rel="alternate" hrefLang="hi-IN" href={alternatePaths?.hi || canonicalUrl} />
       <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
 
-      <meta property="og:type" content="website" />
+      <meta property="og:type" content={type} />
+      <meta property="og:site_name" content={SITE.name} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={metaDescription} />
       <meta property="og:url" content={canonicalUrl} />
+      <meta property="og:image" content={socialImage} />
       <meta property="og:locale" content={language === "hi" ? "hi_IN" : "en_IN"} />
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={metaDescription} />
+      <meta name="twitter:image" content={socialImage} />
+
+      {schemas.map((item, index) => (
+        <script key={index} type="application/ld+json">
+          {JSON.stringify(item)}
+        </script>
+      ))}
     </Helmet>
   );
 }

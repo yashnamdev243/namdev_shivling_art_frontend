@@ -18,7 +18,7 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed top-10 left-0 right-0 z-50 transition-shadow duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-shadow duration-300 ${
         scrolled ? "shadow-[0_12px_32px_rgba(28,26,23,0.10)]" : "shadow-none"
       }`}
     >
