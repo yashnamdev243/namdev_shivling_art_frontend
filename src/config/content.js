@@ -183,7 +183,7 @@ export const HERO_CONTENT = {
     titleLine2: "Shivling Art",
     subtitle:
       "Discover handcrafted Narmadeshwar Shivlings made from sacred stones collected from the holy Narmada River. Every Shivling represents devotion, spirituality and traditional craftsmanship.",
-    ctaPrimary: "Explore Collection",
+    ctaPrimary: "View Collection",
     ctaSecondary: "Contact Us",
     counters: [
       ["4", "Generations of Heritage"],
@@ -785,7 +785,7 @@ export const CONTACT_PAGE_CONTENT = {
     formSubtitle: "We'll get back to you within 24 hours.",
     formFields: {
       name: "Full Name",
-      namePlaceholder: "John Doe",
+      namePlaceholder: "Enter full name",
       phone: "Mobile Number",
       phonePlaceholder: "9876543210",
       email: "Email Address",
@@ -892,7 +892,7 @@ export const CONTACT_PAGE_CONTENT = {
     formSubtitle: "हम 24 घंटे के भीतर आपसे संपर्क करेंगे।",
     formFields: {
       name: "पूरा नाम",
-      namePlaceholder: "राम शर्मा",
+      namePlaceholder: "अपना पूरा नाम लिखें",
       phone: "मोबाइल नंबर",
       phonePlaceholder: "9876543210",
       email: "ईमेल पता",
@@ -1045,13 +1045,17 @@ export const ANNOUNCEMENT_CONTENT = {
     "Free Shipping Across India",
     "Bulk Order Discount Available",
     "100% Original Narmadeshwar Shivlings",
+    "Shivlings Available from 1 Inch to 24 Feet",
+    "2, 4, 6, 8, 12 & 24 Feet Shivlings Available",
     "Custom Shivling Orders Accepted",
   ],
   hi: [
     "पूरे भारत में मुफ्त शिपिंग",
     "बल्क ऑर्डर पर छूट उपलब्ध",
     "100% असली नर्मदेश्वर शिवलिंग",
-    "कस्टम शिवलिंग ऑर्डर स्वीकार",
+    "1 इंच से 24 फीट तक शिवलिंग उपलब्ध",
+    "2, 4, 6, 8, 12 और 24 फीट के शिवलिंग उपलब्ध",
+    "आपकी आवश्यकता अनुसार विशेष आकार के शिवलिंग",
   ],
 };
 

@@ -287,6 +287,7 @@ import {
   LikeOutlined,
   ExclamationCircleFilled,
   CloseOutlined,
+  PictureOutlined,
 } from "@ant-design/icons";
 import { toggleAdminSidebar } from "../../redux/uiSlice";
 import { ROUTES } from "../../config/routes";
@@ -306,6 +307,7 @@ const links = [
   { to: "/admin/coupons", label: "Coupons", icon: <PercentageOutlined /> },
   { to: "/admin/users", label: "Customers", icon: <UserOutlined /> },
   { to: "/admin/activity", label: "Activity", icon: <HistoryOutlined /> },
+  { to: "/admin/hero-slider", label: "Hero Slider", icon: <PictureOutlined /> },
 ];
 
 /**

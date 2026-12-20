@@ -29,6 +29,7 @@ const ActivityList = lazy(() => import("../pages/Admin/Activity/ActivityList"));
 const WishlistTracking = lazy(() => import("../pages/Admin/Wishlists/WishlistTracking"));
 const LikeTracking = lazy(() => import("../pages/Admin/Likes/LikeTracking"));
 const CouponList = lazy(() => import("../pages/Admin/Coupons/CouponList"));
+const AdminHeroSliderPage = lazy(() => import("../components/admin/AdminHeroSliderPage"));
 
 function RouteFallback() {
   return (
@@ -88,6 +89,7 @@ function AppRoutesInner() {
             <Route path="wishlists" element={<WishlistTracking />} />
             <Route path="likes" element={<LikeTracking />} />
             <Route path="coupons" element={<CouponList />} />
+            <Route path="hero-slider" element={<AdminHeroSliderPage /> }/>
           </Route>
         </Route>
 

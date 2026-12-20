@@ -55,5 +55,13 @@ export const ENDPOINTS = {
     coupon:(id)=>`/admin/coupons/${id}`,
     couponRedemptions:"/admin/coupons/redemptions",
   },
+  heroSlides: {
+  list: "/hero-slides",
+  adminList: "/admin/hero-slides",
+  detail: (id) => `/admin/hero-slides/${id}`,
+  create: "/admin/hero-slides",
+  update: (id) => `/admin/hero-slides/${id}`,
+  remove: (id) => `/admin/hero-slides/${id}`,
+},
 };
 export default ENDPOINTS;

@@ -1,0 +1,46 @@
+.hero-admin-shell,
+.hero-editor-drawer {
+  --hero-accent: #a4814a;
+  font-family: inherit;
+}
+.hero-editor-drawer .ant-upload-wrapper .ant-upload-drag {
+  background: #fcfaf6;
+  border: 1.5px dashed #d8c5a5;
+  border-radius: 12px;
+  transition: border-color .2s, background .2s;
+}
+.hero-editor-drawer .ant-upload-wrapper .ant-upload-drag:not(.ant-upload-disabled):hover {
+  border-color: var(--hero-accent);
+  background: #f7f0e4;
+}
+.hero-editor-drawer .ant-upload-wrapper .ant-upload-drag .ant-upload {
+  padding: 4px;
+}
+.hero-editor-drawer .ant-form-item-label > label {
+  font-size: 13px;
+  font-weight: 500;
+}
+.hero-editor-drawer .ant-form-item-explain,
+.hero-editor-drawer .ant-form-item-extra {
+  font-size: 12px;
+}
+.hero-editor-drawer .ant-form-item {
+  margin-bottom: 16px;
+}
+.hero-editor-drawer .ant-drawer-body {
+  overscroll-behavior: contain;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-admin-shell *,
+  .hero-editor-drawer * {
+    transition: none !important;
+  }
+}
+
+.hero-editor-fields > :first-child { order: 1; min-width: 0; }
+.hero-editor-preview { order: 2; }
+.hero-editor-fields > :not(:first-child) { order: 3; min-width: 0; }
+@media (min-width: 1024px) {
+  .hero-editor-fields > * { order: 0 !important; grid-column: 1; }
+  .hero-editor-preview { order: 0; grid-column: 2; grid-row: 1 / span 5; }
+}
