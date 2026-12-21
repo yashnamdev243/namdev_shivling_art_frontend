@@ -236,7 +236,7 @@ const confirmRemoveAvatar = () => {
       centered
       width={420}
       closeIcon={null}
-      destroyOnClose
+      destroyOnHidden
       className="auth-modal"
       styles={{
         body: { padding: 0 },

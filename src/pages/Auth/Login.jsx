@@ -57,7 +57,7 @@
 //       footer={null}
 //       centered
 //       width={430}
-//       destroyOnClose
+//       destroyOnHidden
 //       maskClosable
 //       closeIcon={null}
 //       styles={{
@@ -236,7 +236,7 @@ export default function Login() {
       footer={null}
       centered
       width={430}
-      destroyOnClose
+      destroyOnHidden
       maskClosable
       closeIcon={null}
       styles={{

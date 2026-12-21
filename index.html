@@ -3,9 +3,120 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/NamdevLogo.webp"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FBF7EF" />
+
     <title>Namdev Narmadeshwar Shivling Art</title>
+    <link rel="icon" type="image/webp" href="/NamdevLogo.webp" />
+
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #fbf7ef;
+        min-height: 100%;
+      }
+
+      #root {
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+
+      .initial-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+
+        padding: 24px;
+        box-sizing: border-box;
+        background: #fbf7ef;
+
+        font-family: Arial, sans-serif;
+        text-align: center;
+      }
+
+      .initial-loader-logo {
+        width: 76px;
+        height: 76px;
+        flex-shrink: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 50%;
+        border: 2px solid #d4af6a;
+        background: #1c1a17;
+        color: #d4af6a;
+
+        font-size: 38px;
+
+        box-shadow: 0 8px 30px rgba(212, 175, 106, 0.25);
+      }
+
+      .initial-loader-title {
+        color: #987137;
+        font-size: clamp(16px, 3vw, 22px);
+        font-weight: 700;
+        line-height: 1.4;
+        max-width: 320px;
+      }
+
+      .initial-loader-text {
+        color: #8c7656;
+        font-size: 12px;
+        letter-spacing: 1px;
+      }
+
+      .initial-loader-track {
+        width: 130px;
+        height: 4px;
+        overflow: hidden;
+        border-radius: 20px;
+        background: #e8ddca;
+      }
+
+      .initial-loader-progress {
+        width: 45%;
+        height: 100%;
+        border-radius: 20px;
+        background: #d4af6a;
+
+        animation: initial-loading 1s ease-in-out infinite;
+      }
+
+      @keyframes initial-loading {
+        0% {
+          transform: translateX(-100%);
+        }
+
+        100% {
+          transform: translateX(220%);
+        }
+      }
+
+      @media (max-width: 480px) {
+        .initial-loader-logo {
+          width: 64px;
+          height: 64px;
+          font-size: 32px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .initial-loader-progress {
+          animation: none;
+          width: 100%;
+        }
+      }
+    </style>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,7 +129,19 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="initial-loader" role="status">
+        <div class="initial-loader-logo" aria-hidden="true">ॐ</div>
+
+        <div class="initial-loader-title">Namdev Narmadeshwar Shivling Art</div>
+
+        <div class="initial-loader-text">Loading...</div>
+
+        <div class="initial-loader-track" aria-hidden="true">
+          <div class="initial-loader-progress"></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

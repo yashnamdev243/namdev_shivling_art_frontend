@@ -232,7 +232,7 @@
 //         footer={null}
 //         centered
 //         width={380}
-//         destroyOnClose
+//         destroyOnHidden
 //       >
 //         <div className="text-center">
 //           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50">
@@ -495,7 +495,7 @@ export default function AdminSidebar({ mobileOpen = false, onCloseMobile }) {
         footer={null}
         centered
         width={380}
-        destroyOnClose
+        destroyOnHidden
         closeIcon={null}
         styles={{ content: { borderRadius: 20 } }}
       >

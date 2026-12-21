@@ -73,7 +73,7 @@ useEffect(() => {
 //       open={open}
 //   centered
 //   width={900}
-//   destroyOnClose
+//   destroyOnHidden
 //   maskClosable={false}
 //   confirmLoading={saving}
 //   onCancel={onClose}
@@ -193,7 +193,7 @@ useEffect(() => {
   open={open}
   centered
   width={1050}
-  destroyOnClose
+  destroyOnHidden
   maskClosable={false}
   confirmLoading={saving}
   onCancel={onClose}

@@ -310,7 +310,7 @@ function StaticHeroImage({ image, mobileImage, alt = "" }) {
         src={image}
         alt={alt}
         loading="eager"
-        fetchPriority="high"
+        fetchpriority="high"
         decoding="async"
         onError={() => {
           if (

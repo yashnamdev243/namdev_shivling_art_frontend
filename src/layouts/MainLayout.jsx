@@ -8,6 +8,7 @@ import PageLoader from "../components/common/PageLoader";
 import FloatingContactWidget from "../components/common/FloatingContactWidget";
 import AnnouncementBar from "../components/common/AnnouncementBar";
 import BackgroundMusic from "../components/common/BackgroundMusic";
+import AutoUpdate from "../components/common/AutoUpdate";
 
 const { Content } = Layout;
 
@@ -73,6 +74,7 @@ export default function MainLayout() {
       <Footer />
       <FloatingContactWidget />
       <BackgroundMusic />
+      <AutoUpdate />
     </Layout>
   );
 }

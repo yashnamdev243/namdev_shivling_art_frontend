@@ -67,7 +67,7 @@
 //       footer={null}
 //       centered
 //       width={550}
-//       destroyOnClose
+//       destroyOnHidden
 //       maskClosable
 //       closeIcon={null}
 //       styles={{
@@ -283,7 +283,7 @@ export default function Register() {
       footer={null}
       centered
       width={550}
-      destroyOnClose
+      destroyOnHidden
       maskClosable
       closeIcon={null}
       styles={{

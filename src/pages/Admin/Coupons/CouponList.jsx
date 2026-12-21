@@ -654,7 +654,7 @@
 //         }
 //         footer={null}
 //         onCancel={closeModal}
-//         destroyOnClose
+//         destroyOnHidden
 //         width={760}
 //       >
 //         <Form form={form} layout="vertical" onFinish={handleSubmit}>
@@ -1505,7 +1505,7 @@ export default function CouponList() {
         footer={null}
         centered
         onCancel={closeModal}
-        destroyOnClose
+        destroyOnHidden
         width={760}
         styles={{ content: { borderRadius: 20 },
        body: {

@@ -47,7 +47,7 @@ export default function CategoryFormModal({ open, onClose, category }) {
     //   confirmLoading={saving}
     //   title={isEdit ? "Edit Category" : "Add New Category"}
     //   okText={isEdit ? "Save Changes" : "Create Category"}
-    //   destroyOnClose
+    //   destroyOnHidden
     // >
     //   <Form form={form} layout="vertical" className="mt-4">
     //     <Form.Item name="image">
@@ -78,7 +78,7 @@ export default function CategoryFormModal({ open, onClose, category }) {
       open={open}
       centered
       width={720}
-      destroyOnClose
+      destroyOnHidden
       maskClosable={false}
       confirmLoading={saving}
       onCancel={onClose}

@@ -27,7 +27,7 @@
 //       footer={null}
 //       centered
 //       width={430}
-//       destroyOnClose
+//       destroyOnHidden
 //     >
 //       <div className="text-center">
 //         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-orange-100">
@@ -94,7 +94,7 @@ export default function LoginRequiredModal({
       footer={null}
       centered
       width={430}
-      destroyOnClose
+      destroyOnHidden
       closeIcon={null}
       styles={{
         body: { padding: 0 },
