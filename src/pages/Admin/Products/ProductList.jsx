@@ -15,7 +15,7 @@
 // import { useDebounce } from "../../../hooks/useDebounce";
 // import { formatCurrency } from "../../../utils/format";
 // import { PAGE_SIZE } from "../../../config/constants";
-// import { FILE_BASE_URL } from "../../../config/api";
+// import { getFileUrl, PLACEHOLDER_IMAGE } from "../../../utils/fileUrl";
 // import AdminDataTable from "../../../components/admin/AdminDataTable";
 // import { FiPackage } from "react-icons/fi";
 
@@ -252,7 +252,7 @@ import { useProducts, useDeleteProduct } from "../../../hooks/useProducts";
 import { useDebounce } from "../../../hooks/useDebounce";
 import { formatCurrency } from "../../../utils/format";
 import { PAGE_SIZE } from "../../../config/constants";
-import { FILE_BASE_URL } from "../../../config/api";
+import { getFileUrl, PLACEHOLDER_IMAGE } from "../../../utils/fileUrl";
 import AdminDataTable from "../../../components/admin/AdminDataTable";
 import { FiPackage } from "react-icons/fi";
 
@@ -292,21 +292,21 @@ export default function ProductList() {
       render: (name, record) => (
         <div className="flex items-center gap-3">
           <img
-            src={`${FILE_BASE_URL}/uploads/${record.image}`}
+            src={getFileUrl(record.image)}
             alt={name}
             width={48}
             height={48}
+            loading="lazy"
+            decoding="async"
             style={{
               borderRadius: 10,
               objectFit: "cover",
               border: "1px solid rgba(28,26,23,0.08)",
             }}
             onError={(e) => {
-              // Swap to a placeholder instead of the previous debug flow,
-              // which fired an extra fetch() + console.log for every
-              // broken image on every render — noisy and wasteful in
-              // production.
-              e.currentTarget.src = "https://placehold.co/48x48?text=%20";
+              if (e.currentTarget.src !== PLACEHOLDER_IMAGE) {
+                e.currentTarget.src = PLACEHOLDER_IMAGE;
+              }
             }}
           />
           <span className="font-medium text-[#1C1A17]">{name}</span>

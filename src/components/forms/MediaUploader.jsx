@@ -23,21 +23,17 @@ export default function MediaUploader({
   const { upload, progress, isUploading } = useMediaUpload(kind);
 
   async function handleFiles(files) {
-  const file = files?.[0];
-  if (!file) return;
+    const file = files?.[0];
+    if (!file) return;
 
-  const result = await upload(file);
+    const result = await upload(file);
+    if (inputRef.current) inputRef.current.value = "";
+    if (!result) return;
 
-console.log(result);
-
-if (!result) return;
-
-if (result.filename) {
-    console.log("Sending to Form:", result.filename);
-
-  onChange?.(result.filename);
-}
-}
+    if (result.filename) {
+      onChange?.(result.filename);
+    }
+  }
 
   return (
     <div>

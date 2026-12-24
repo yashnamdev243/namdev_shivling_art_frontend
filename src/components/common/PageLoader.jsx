@@ -1,69 +1,27 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import NProgress from "nprogress";
-import { FaOm } from "react-icons/fa";
-
-import "nprogress/nprogress.css";
 import "./PageLoader.css";
 
-NProgress.configure({
-  minimum: 0.04,
-  easing: "ease",
-  speed: 400,
-  trickle: true,
-  showSpinner: false,
-});
-
+/**
+ * Lightweight, non-blocking top progress bar shown briefly on pathname changes.
+ * Never blocks rendering or covers content with a full-screen overlay, and
+ * does not flash when only search/filter query params change.
+ */
 export default function PageLoader() {
-  const location = useLocation();
-  const [isLoading, setIsLoading] = useState(true);
+  const { pathname } = useLocation();
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    setIsLoading(true);
-    NProgress.start();
+    setVisible(true);
+    const timer = setTimeout(() => setVisible(false), 260);
+    return () => clearTimeout(timer);
+  }, [pathname]);
 
-    const timer = setTimeout(() => {
-      NProgress.done();
-      setIsLoading(false);
-    }, 400);
-
-    return () => {
-      clearTimeout(timer);
-      NProgress.done();
-    };
-  }, [location.pathname, location.search, location.hash]);
-
-  if (!isLoading) return null;
+  if (!visible) return null;
 
   return (
-    <div className="page-loader-overlay" aria-label="Loading" role="status">
-      <div className="loader-card">
-        <div className="loader-aura" />
-
-        <div className="loader-symbol">
-          <div className="loader-ring loader-ring-outer" />
-          <div className="loader-ring loader-ring-inner" />
-
-          <div className="loader-om">
-            <FaOm />
-          </div>
-        </div>
-
-        <div className="loader-brand">NAMDEV NARMADESHWAR</div>
-
-        <div className="loader-caption">
-          Preparing your experience
-          <span className="loader-dots">
-            <span>.</span>
-            <span>.</span>
-            <span>.</span>
-          </span>
-        </div>
-
-        <div className="loader-progress-track">
-          <div className="loader-progress-fill" />
-        </div>
-      </div>
+    <div className="route-progress-track" aria-hidden="true">
+      <div className="route-progress-bar" />
     </div>
   );
 }

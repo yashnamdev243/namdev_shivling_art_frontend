@@ -5,10 +5,12 @@ import useAuth from "../../hooks/useAuth";
 import useProductLike from "../../hooks/useProductLike";
 import LoginRequiredModal from "../auth/LoginRequiredModal";
 
-export default function ProductLikeButton({ productId }) {
+export default function ProductLikeButton({ productId, realtime = false }) {
   const { isAuthenticated } = useAuth();
-  const { liked, likeCount, users, loading, toggleLike } =
-    useProductLike(productId);
+  const { liked, likeCount, users, loading, toggleLike } = useProductLike(
+    productId,
+    { realtime },
+  );
   const [loginOpen, setLoginOpen] = useState(false);
 
   const handleLike = async () => {
@@ -21,10 +23,10 @@ export default function ProductLikeButton({ productId }) {
 
   return (
     <>
-      <div className="flex w-full items-center justify-between gap-6">
+      <div className="flex w-full items-center justify-between gap-3">
         {users?.length > 0 && (
           <Tooltip title={users.map((u) => u.name).join(", ")}>
-            <div className="flex items-center gap-2 text-xs text-[#6B6459]">
+            <div className="flex min-w-0 items-center gap-2 text-xs text-[#6B6459]">
               <Avatar.Group max={{ count: 3 }} size="small">
                 {users.map((u) => (
                   <Avatar
@@ -37,7 +39,7 @@ export default function ProductLikeButton({ productId }) {
                   </Avatar>
                 ))}
               </Avatar.Group>
-              <span>
+              <span className="truncate">
                 Liked by{" "}
                 {users
                   .slice(0, 2)
@@ -67,12 +69,14 @@ export default function ProductLikeButton({ productId }) {
         </div>
       </div>
 
-      <LoginRequiredModal
-        open={loginOpen}
-        onClose={() => setLoginOpen(false)}
-        title="Login to like this product"
-        description="Please login before liking a product. Your like will be saved to your account."
-      />
+      {loginOpen && (
+        <LoginRequiredModal
+          open={loginOpen}
+          onClose={() => setLoginOpen(false)}
+          title="Login to like this product"
+          description="Please login before liking a product. Your like will be saved to your account."
+        />
+      )}
     </>
   );
 }

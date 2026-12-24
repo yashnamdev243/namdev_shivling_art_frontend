@@ -1,13 +1,26 @@
-<!-- <!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html> -->
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#FBF7EF" />
+    <meta
+      name="description"
+      content="Namdev Narmadeshwar Shivling Art — handcrafted authentic Narmadeshwar (Banalinga) Shivlings, Shiv Parivar idols and pooja accessories from sacred Narmada River stones in Mardana, Madhya Pradesh."
+    />
 
     <title>Namdev Narmadeshwar Shivling Art</title>
     <link rel="icon" type="image/webp" href="/NamdevLogo.webp" />
+    <link rel="preload" as="image" href="/shivling-background.webp" media="(min-width: 640px)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Namdev Narmadeshwar Shivling Art" />
+    <meta property="og:title" content="Namdev Narmadeshwar Shivling Art" />
+    <meta
+      property="og:description"
+      content="Authentic handcrafted Narmadeshwar Shivlings, Shiv Parivar idols and pooja accessories from sacred Narmada River stones."
+    />
+    <meta property="og:image" content="https://namdevnarmdeshwarshivling.com/NamdevLogo.webp" />
 
     <style>
       html,
@@ -26,17 +39,14 @@
         position: fixed;
         inset: 0;
         z-index: 99999;
-
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 16px;
-
         padding: 24px;
         box-sizing: border-box;
         background: #fbf7ef;
-
         font-family: Arial, sans-serif;
         text-align: center;
       }
@@ -45,18 +55,14 @@
         width: 76px;
         height: 76px;
         flex-shrink: 0;
-
         display: flex;
         align-items: center;
         justify-content: center;
-
         border-radius: 50%;
         border: 2px solid #d4af6a;
         background: #1c1a17;
         color: #d4af6a;
-
         font-size: 38px;
-
         box-shadow: 0 8px 30px rgba(212, 175, 106, 0.25);
       }
 
@@ -87,7 +93,6 @@
         height: 100%;
         border-radius: 20px;
         background: #d4af6a;
-
         animation: initial-loading 1s ease-in-out infinite;
       }
 
@@ -95,7 +100,6 @@
         0% {
           transform: translateX(-100%);
         }
-
         100% {
           transform: translateX(220%);
         }
@@ -120,23 +124,29 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"
-    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
+    <noscript>
+      <div style="padding: 24px; text-align: center; font-family: Arial, sans-serif; color: #1c1a17;">
+        Please enable JavaScript to view Namdev Narmadeshwar Shivling Art.
+      </div>
+    </noscript>
     <div id="root">
       <div class="initial-loader" role="status">
         <div class="initial-loader-logo" aria-hidden="true">ॐ</div>
-
         <div class="initial-loader-title">Namdev Narmadeshwar Shivling Art</div>
-
         <div class="initial-loader-text">Loading...</div>
-
         <div class="initial-loader-track" aria-hidden="true">
           <div class="initial-loader-progress"></div>
         </div>

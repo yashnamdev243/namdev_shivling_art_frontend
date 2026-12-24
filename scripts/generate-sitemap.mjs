@@ -1,33 +1,77 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
-const siteUrl = (process.env.VITE_SITE_URL || "https://yourdomain.example").replace(/\/$/, "");
-const apiUrl = process.env.VITE_API_BASE_URL || "http://localhost:5000/api";
-const staticRoutes = ["/", "/about", "/products", "/gallery", "/contact"];
+const siteUrl = (
+  process.env.VITE_SITE_URL || "https://namdevnarmdeshwarshivling.com"
+).replace(/\/$/, "");
+const apiUrl = (
+  process.env.VITE_API_BASE_URL || "https://api.namdevnarmdeshwarshivling.com/api"
+).replace(/\/$/, "");
+
+const staticRoutes = [
+  "/",
+  "/about",
+  "/products",
+  "/gallery",
+  "/contact",
+  "/narmadeshwar-shivling-guide",
+  "/faq",
+  "/shipping-policy",
+  "/custom-temple-bulk-orders",
+];
 
 function escapeXml(value) {
-  return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 }
 
 function slugify(value = "") {
-  return String(value).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return String(value)
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 async function fetchJson(path) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch(`${apiUrl}${path}`);
+    const response = await fetch(`${apiUrl}${path}`, { signal: controller.signal });
     if (!response.ok) return null;
     return await response.json();
   } catch {
     return null;
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
-const productData = await fetchJson("/products?limit=1000");
-const categoryData = await fetchJson("/categories");
-const products = productData?.products || productData?.data?.products || productData?.data || [];
-const categories = categoryData?.categories || categoryData?.data || categoryData || [];
+const [productData, categoryData] = await Promise.all([
+  fetchJson("/products?limit=100"),
+  fetchJson("/categories"),
+]);
+
+const products = Array.isArray(productData?.products)
+  ? productData.products
+  : Array.isArray(productData?.data?.products)
+    ? productData.data.products
+    : Array.isArray(productData?.data)
+      ? productData.data
+      : [];
+
+const categories = Array.isArray(categoryData?.categories)
+  ? categoryData.categories
+  : Array.isArray(categoryData?.data)
+    ? categoryData.data
+    : Array.isArray(categoryData)
+      ? categoryData
+      : [];
 
 const routes = new Set(staticRoutes);
 for (const product of products) {

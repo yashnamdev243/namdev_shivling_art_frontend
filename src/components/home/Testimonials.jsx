@@ -1,311 +1,192 @@
-// import { Avatar, Rate, Spin } from "antd";
-// import { motion, AnimatePresence } from "framer-motion";
-// import { UserOutlined, LeftOutlined, RightOutlined } from "@ant-design/icons";
-// import { useEffect, useMemo, useState } from "react";
-// import { useQuery } from "@tanstack/react-query";
-// import Container from "./Container";
-// import SectionTitle from "./SectionTitle";
-// import { TESTIMONIALS_CONTENT } from "../../config/content";
-// import { useContent } from "../../context/LanguageContext";
-// import reviewService from "../../services/reviewService";
-// import { io } from "socket.io-client";
-// import { API_BASE_URL } from "../../config/api";
-// import { useQueryClient } from "@tanstack/react-query";
-// import { getFileUrl } from "../../utils/fileUrl";
-
-// const AUTOPLAY_DELAY = 6000;
-
-// export default function Testimonials() {
-//   const [current, setCurrent] = useState(0);
-//   const [paused, setPaused] = useState(false);
-//   const queryClient = useQueryClient();
-//   const t = useContent(TESTIMONIALS_CONTENT);
-
-//   useEffect(() => {
-//     const socket = io(API_BASE_URL.replace(/\/api\/?$/, ""), { transports: ["websocket"] });
-//     const refresh = () => queryClient.invalidateQueries({ queryKey: ["public-testimonials"] });
-//     socket.on("review:created", refresh);
-//     socket.on("review:updated", refresh);
-//     return () => socket.disconnect();
-//   }, [queryClient]);
-
-//   const { data, isLoading } = useQuery({
-//     queryKey: ["public-testimonials"],
-//     queryFn: reviewService.testimonials,
-//     staleTime: 30_000,
-//   });
-
-//   const items = useMemo(() => {
-//     const dynamic = Array.isArray(data?.testimonials) ? data.testimonials : [];
-//     return dynamic.length ? dynamic : (t?.items || []);
-//   }, [data, t]);
-
-//   useEffect(() => {
-//     if (current >= items.length) setCurrent(0);
-//   }, [current, items.length]);
-
-//   useEffect(() => {
-//     if (paused || items.length <= 1) return undefined;
-//     const id = setInterval(() => setCurrent((prev) => (prev + 1) % items.length), AUTOPLAY_DELAY);
-//     return () => clearInterval(id);
-//   }, [paused, items.length]);
-
-//   if (isLoading && !items.length) {
-//     return <section className="py-16"><Container><div className="flex justify-center"><Spin /></div></Container></section>;
-//   }
-
-//   if (!items.length) return null;
-//   const item = items[current];
-
-//   return (
-//     <section className="relative overflow-hidden py-6">
-//       <Container>
-//         <SectionTitle subtitle={t.subtitle} title={t.title} />
-//         <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
-//           className="relative mx-auto mt-12 max-w-5xl overflow-hidden rounded-[24px] border border-orange-100 bg-white/80 p-6 shadow-[0_20px_60px_rgba(249,115,22,.12)] sm:mt-20 sm:rounded-[36px] sm:p-10 lg:p-16">
-//           <div className="relative z-10">
-//             <div className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-2xl font-bold text-white shadow-lg">"</div>
-//             <AnimatePresence mode="wait">
-//               <motion.div key={item.id || `${item.name}-${current}`} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }} transition={{ duration: 0.45 }}>
-//                 <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 p-1 shadow-xl sm:h-28 sm:w-28">
-//                   <Avatar size={72} src={item.avatar ? getFileUrl(item.avatar) : undefined} icon={<UserOutlined />} className="bg-white text-orange-600 sm:!h-[104px] sm:!w-[104px]" />
-//                 </div>
-//                 <h3 className="mt-6 text-center text-2xl font-bold text-slate-900 sm:mt-8 sm:text-3xl">{item.name || "Customer"}</h3>
-//                 {item.city && <p className="mt-2 text-center text-sm text-gray-500 sm:text-base">{item.city}</p>}
-//                 <div className="mt-4 flex justify-center sm:mt-5"><Rate disabled value={Number(item.rating) || 0} /></div>
-//                 <p className="mx-auto mt-7 max-w-3xl text-center text-base italic leading-8 text-gray-600 sm:mt-10 sm:text-xl sm:leading-9">"{item.review}"</p>
-//               </motion.div>
-//             </AnimatePresence>
-//             {items.length > 1 && (
-//               <div className="mt-9 flex items-center justify-center gap-4 sm:mt-12 sm:gap-5">
-//                 <button onClick={() => setCurrent((p) => (p === 0 ? items.length - 1 : p - 1))} aria-label="Previous testimonial" className="group flex h-11 w-11 items-center justify-center rounded-full border border-orange-200 bg-white text-orange-600 shadow-md hover:bg-orange-500 hover:text-white"><LeftOutlined /></button>
-//                 <div className="flex gap-2">
-//                   {items.map((x, i) => <button key={x.id || `${x.name}-${i}`} onClick={() => setCurrent(i)} aria-label={`Show testimonial from ${x.name}`} className={`h-2 rounded-full ${i === current ? "w-8 bg-gradient-to-r from-orange-500 to-amber-500" : "w-2 bg-orange-100"}`} />)}
-//                 </div>
-//                 <button onClick={() => setCurrent((p) => (p + 1) % items.length)} aria-label="Next testimonial" className="group flex h-11 w-11 items-center justify-center rounded-full border border-orange-200 bg-white text-orange-600 shadow-md hover:bg-orange-500 hover:text-white"><RightOutlined /></button>
-//               </div>
-//             )}
-//           </div>
-//         </div>
-//       </Container>
-//     </section>
-//   );
-// }
-
-
-
-
-// import { Avatar, Rate, Spin } from "antd";
-// import { motion, AnimatePresence } from "framer-motion";
-// import { UserOutlined, LeftOutlined, RightOutlined } from "@ant-design/icons";
-// import { useEffect, useMemo, useState } from "react";
-// import { useQuery } from "@tanstack/react-query";
-// import Container from "./Container";
-// import SectionTitle from "./SectionTitle";
-// import { TESTIMONIALS_CONTENT } from "../../config/content";
-// import { useContent } from "../../context/LanguageContext";
-// import reviewService from "../../services/reviewService";
-// import { io } from "socket.io-client";
-// import { API_BASE_URL } from "../../config/api";
-// import { useQueryClient } from "@tanstack/react-query";
-// import { getFileUrl } from "../../utils/fileUrl";
-
-// const AUTOPLAY_DELAY = 6000;
-
-// export default function Testimonials() {
-//   const [current, setCurrent] = useState(0);
-//   const [paused, setPaused] = useState(false);
-//   const queryClient = useQueryClient();
-//   const t = useContent(TESTIMONIALS_CONTENT);
-
-//   useEffect(() => {
-//     const socket = io(API_BASE_URL.replace(/\/api\/?$/, ""), { transports: ["websocket"] });
-//     const refresh = () => queryClient.invalidateQueries({ queryKey: ["public-testimonials"] });
-//     socket.on("review:created", refresh);
-//     socket.on("review:updated", refresh);
-//     return () => socket.disconnect();
-//   }, [queryClient]);
-
-//   const { data, isLoading } = useQuery({
-//     queryKey: ["public-testimonials"],
-//     queryFn: reviewService.testimonials,
-//     staleTime: 30_000,
-//   });
-
-//   const items = useMemo(() => {
-//     const dynamic = Array.isArray(data?.testimonials) ? data.testimonials : [];
-//     return dynamic.length ? dynamic : (t?.items || []);
-//   }, [data, t]);
-
-//   useEffect(() => {
-//     if (current >= items.length) setCurrent(0);
-//   }, [current, items.length]);
-
-//   useEffect(() => {
-//     if (paused || items.length <= 1) return undefined;
-//     const id = setInterval(() => setCurrent((prev) => (prev + 1) % items.length), AUTOPLAY_DELAY);
-//     return () => clearInterval(id);
-//   }, [paused, items.length]);
-
-//   if (isLoading && !items.length) {
-//     return <section className="py-16"><Container><div className="flex justify-center"><Spin /></div></Container></section>;
-//   }
-
-//   if (!items.length) return null;
-//   const item = items[current];
-
-//   return (
-//     <section className="relative overflow-hidden py-6">
-//       <Container>
-//         <SectionTitle subtitle={t.subtitle} title={t.title} />
-//         <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
-//           className="relative mx-auto mt-12 max-w-5xl overflow-hidden rounded-[4px] border border-[#D4AF6A]/[0.12] bg-[#15130F] p-6 shadow-[0_25px_70px_rgba(21,19,15,0.25)] sm:mt-20 sm:rounded-[6px] sm:p-10 lg:p-16">
-//           <div
-//             aria-hidden="true"
-//             className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-[#D4AF6A]/[0.07] blur-3xl"
-//           />
-//           <div className="relative z-10">
-//             <div className="mx-auto mb-4 text-center text-6xl font-serif leading-none text-[#D4AF6A]/30">
-//               &ldquo;
-//             </div>
-//             <AnimatePresence mode="wait">
-//               <motion.div key={item.id || `${item.name}-${current}`} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -24 }} transition={{ duration: 0.4 }}>
-//                 <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#D4AF6A]/50 p-1 sm:h-24 sm:w-24">
-//                   <Avatar size={68} src={item.avatar ? getFileUrl(item.avatar) : undefined} icon={<UserOutlined />} className="bg-[#1C1A17] text-[#D4AF6A] sm:!h-[88px] sm:!w-[88px]" />
-//                 </div>
-//                 <h3 className="mt-6 text-center text-2xl font-bold text-[#F8F4EA] sm:mt-7 sm:text-3xl">{item.name || "Customer"}</h3>
-//                 {item.city && <p className="mt-2 text-center text-sm text-[#8A8377] sm:text-base">{item.city}</p>}
-//                 <div className="mt-4 flex justify-center sm:mt-5"><Rate disabled value={Number(item.rating) || 0} /></div>
-//                 <p className="mx-auto mt-7 max-w-3xl text-center text-base italic leading-8 text-[#C9C2B4] sm:mt-10 sm:text-xl sm:leading-9">&ldquo;{item.review}&rdquo;</p>
-//               </motion.div>
-//             </AnimatePresence>
-//             {items.length > 1 && (
-//               <div className="mt-9 flex items-center justify-center gap-4 sm:mt-12 sm:gap-5">
-//                 <button onClick={() => setCurrent((p) => (p === 0 ? items.length - 1 : p - 1))} aria-label="Previous testimonial" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-[#F8F4EA] transition-colors duration-200 hover:border-[#D4AF6A]/50 hover:text-[#D4AF6A]"><LeftOutlined /></button>
-//                 <div className="flex gap-2">
-//                   {items.map((x, i) => <button key={x.id || `${x.name}-${i}`} onClick={() => setCurrent(i)} aria-label={`Show testimonial from ${x.name}`} className={`h-1.5 rounded-full transition-all duration-300 ${i === current ? "w-7 bg-[#D4AF6A]" : "w-1.5 bg-white/20"}`} />)}
-//                 </div>
-//                 <button onClick={() => setCurrent((p) => (p + 1) % items.length)} aria-label="Next testimonial" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-[#F8F4EA] transition-colors duration-200 hover:border-[#D4AF6A]/50 hover:text-[#D4AF6A]"><RightOutlined /></button>
-//               </div>
-//             )}
-//           </div>
-//         </div>
-//       </Container>
-//     </section>
-//   );
-// }
-
-
 
 import { Avatar, Rate, Spin } from "antd";
 import { motion, AnimatePresence } from "framer-motion";
-import { UserOutlined, LeftOutlined, RightOutlined } from "@ant-design/icons";
+import {
+  UserOutlined,
+  LeftOutlined,
+  RightOutlined,
+  SafetyCertificateOutlined,
+} from "@ant-design/icons";
+import { FaQuoteRight } from "react-icons/fa";
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+
 import Container from "./Container";
 import SectionTitle from "./SectionTitle";
 import { TESTIMONIALS_CONTENT } from "../../config/content";
 import { useContent } from "../../context/LanguageContext";
 import reviewService from "../../services/reviewService";
-import { io } from "socket.io-client";
-import { API_BASE_URL } from "../../config/api";
-import { useQueryClient } from "@tanstack/react-query";
+import { acquireSocket, releaseSocket } from "../../services/socket";
 import { getFileUrl } from "../../utils/fileUrl";
+import ReviewProductInfo from "../product/ReviewProductInfo";
 
 const AUTOPLAY_DELAY = 6000;
 
-function ReviewCard({ item, active, onClick }) {
-  const rating = Number(item.rating) || 0;
+function ReviewCard({ item, active = false, onClick }) {
+  const rating = Math.min(5, Math.max(0, Number(item.rating) || 0));
 
   return (
-    <div
-      onClick={onClick}
-      role={onClick ? "button" : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      className={`flex h-full flex-col rounded-[16px] border bg-[#f8e5c2] p-5 transition-all duration-300 sm:rounded-[18px] sm:p-7 ${
+    <article
+      className={`relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border p-5 transition-all duration-300 sm:p-6 ${
         active
-          ? "border-[#D4AF6A]/40 shadow-[0_20px_50px_rgba(28,26,23,0.1)]"
-          : "cursor-pointer border-[#1C1A17]/[0.06] opacity-60 shadow-[0_4px_16px_rgba(28,26,23,0.04)] hover:opacity-90"
+          ? "border-[#C29C54]/40 bg-[#FBF7EF] shadow-[0_20px_50px_rgba(0,0,0,0.15)]"
+          : "border-[#C29C54]/15 bg-[#F2E3C8] opacity-60 hover:opacity-100"
       }`}
     >
-      <Rate
-        disabled
-        value={rating}
-        className="text-sm [&_.ant-rate-star-full_svg]:!fill-[#A8823C] [&_.ant-rate-star-zero_svg]:!fill-[#1C1A17]/10"
+      {/* Decorative Quote */}
+      <FaQuoteRight
+        aria-hidden="true"
+        className="pointer-events-none absolute right-5 top-5 text-3xl text-[#C29C54]/20 sm:text-4xl"
       />
 
-      <p
-        className={`mt-4 flex-1 leading-[1.75] text-[#4A453D] ${
-          active ? "text-base sm:text-lg" : "line-clamp-4 text-sm"
-        }`}
-      >
-        &ldquo;{item.review}&rdquo;
-      </p>
-
-      <div className="mt-6 flex items-center gap-3">
-        <div className="rounded-full border-2 border-[#D4AF6A] p-0.5">
+      {/* Customer Information */}
+      <div className="relative flex items-center gap-3 pr-8">
+        <div className="shrink-0 rounded-full border border-[#C29C54] p-1">
           <Avatar
-            size={active ? 44 : 36}
+            size={active ? 48 : 38}
             src={item.avatar ? getFileUrl(item.avatar) : undefined}
             icon={<UserOutlined />}
-            className="!bg-[#F7F2E7] !text-[#A8823C]"
+            className="!bg-[#EFE3CA] !text-[#A8823C]"
           />
         </div>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-[#1C1A17]">
+
+        <div className="min-w-0 flex-1">
+          <h4 className="truncate text-sm font-semibold text-[#1C1A17] sm:text-base">
             {item.name || "Customer"}
-          </p>
-          {item.city && (
-            <p className="truncate text-xs text-[#8A8377]">{item.city}</p>
-          )}
+          </h4>
+
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            <SafetyCertificateOutlined className="text-xs text-[#A8823C]" />
+
+            <span className="text-[11px] text-[#8A8377]">
+              Customer Review
+            </span>
+
+            {item.city && (
+              <span className="text-[11px] text-[#8A8377]">
+                · {item.city}
+              </span>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Rating */}
+      <div className="mt-5 flex flex-wrap items-center gap-2.5">
+        <Rate
+          disabled
+          allowHalf
+          value={rating}
+          className="!text-sm [&_.ant-rate-star-full_svg]:!fill-[#C29C54] [&_.ant-rate-star-half_svg]:!fill-[#C29C54]"
+        />
+
+        <span className="rounded-md bg-[#C29C54]/10 px-2 py-1 text-[11px] font-semibold text-[#8A6B2E]">
+          {rating.toFixed(1)} / 5
+        </span>
+      </div>
+
+      {/* Review Comment */}
+      <div className="relative flex-1 py-4">
+        <p
+          className={`whitespace-pre-wrap break-words leading-relaxed text-[#4A453D] ${
+            active
+              ? "text-base sm:text-lg"
+              : "line-clamp-4 text-sm"
+          }`}
+        >
+          &ldquo;{item.review || item.comment}&rdquo;
+        </p>
+      </div>
+
+      {/* Reviewed Product */}
+      {item?.product && (
+        <div className="mt-2 border-t border-[#C29C54]/20 pt-4">
+          <ReviewProductInfo product={item.product} />
+        </div>
+      )}
+
+      {/* Select Side Review */}
+      {!active && onClick && (
+        <button
+          type="button"
+          onClick={onClick}
+          className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-[#C29C54]/30 py-2 text-xs font-medium text-[#8A6B2E] transition-colors hover:bg-[#C29C54]/10"
+        >
+          View Review
+          <RightOutlined className="text-[10px]" />
+        </button>
+      )}
+    </article>
   );
 }
 
 export default function Testimonials() {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
+
   const queryClient = useQueryClient();
   const t = useContent(TESTIMONIALS_CONTENT);
 
+  // Existing socket functionality
   useEffect(() => {
-    const socket = io(API_BASE_URL.replace(/\/api\/?$/, ""), { transports: ["websocket"] });
-    const refresh = () => queryClient.invalidateQueries({ queryKey: ["public-testimonials"] });
+    const socket = acquireSocket();
+
+    const refresh = () =>
+      queryClient.invalidateQueries({
+        queryKey: ["public-testimonials"],
+      });
+
     socket.on("review:created", refresh);
     socket.on("review:updated", refresh);
-    return () => socket.disconnect();
+
+    return () => {
+      socket.off("review:created", refresh);
+      socket.off("review:updated", refresh);
+      releaseSocket();
+    };
   }, [queryClient]);
 
+  // Existing API functionality
   const { data, isLoading } = useQuery({
     queryKey: ["public-testimonials"],
-    queryFn: reviewService.testimonials,
-    staleTime: 30_000,
+    queryFn: ({ signal }) =>
+      reviewService.testimonials({ signal }),
+    staleTime: 60_000,
   });
 
+  // Existing featured testimonials
   const items = useMemo(() => {
-    const dynamic = Array.isArray(data?.testimonials) ? data.testimonials : [];
-    return dynamic.length ? dynamic : (t?.items || []);
+    const dynamic = Array.isArray(data?.testimonials)
+      ? data.testimonials
+      : [];
+
+    return dynamic.length ? dynamic : t?.items || [];
   }, [data, t]);
 
   useEffect(() => {
-    if (current >= items.length) setCurrent(0);
+    if (current >= items.length) {
+      setCurrent(0);
+    }
   }, [current, items.length]);
 
+  // Existing autoplay
   useEffect(() => {
     if (paused || items.length <= 1) return undefined;
-    const id = setInterval(() => setCurrent((prev) => (prev + 1) % items.length), AUTOPLAY_DELAY);
+
+    const id = setInterval(
+      () => setCurrent((prev) => (prev + 1) % items.length),
+      AUTOPLAY_DELAY,
+    );
+
     return () => clearInterval(id);
   }, [paused, items.length]);
 
   if (isLoading && !items.length) {
     return (
-      <section className="relative py-16">
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D4AF6A]/[0.06] blur-3xl" />
+      <section className="py-12">
         <Container>
-          <div className="flex justify-center">
-            <Spin />
+          <div className="flex justify-center py-8">
+            <Spin size="large" />
           </div>
         </Container>
       </section>
@@ -313,98 +194,191 @@ export default function Testimonials() {
   }
 
   if (!items.length) return null;
-  const item = items[current];
-  const prevItem = items.length > 1 ? items[(current - 1 + items.length) % items.length] : null;
-  const nextItem = items.length > 1 ? items[(current + 1) % items.length] : null;
+
+  const activeIndex = current % items.length;
+  const item = items[activeIndex];
+
+  const prevItem =
+    items.length > 2
+      ? items[(activeIndex - 1 + items.length) % items.length]
+      : null;
+
+  const nextItem =
+    items.length > 1
+      ? items[(activeIndex + 1) % items.length]
+      : null;
+
+  const goPrevious = () => {
+    setCurrent(
+      (prev) => (prev - 1 + items.length) % items.length,
+    );
+  };
+
+  const goNext = () => {
+    setCurrent((prev) => (prev + 1) % items.length);
+  };
 
   return (
-    <section className="relative overflow-hidden py-6">
+    <section className="relative overflow-hidden py-8 sm:py-12">
+
+      {/* Background Decoration */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-[#D4AF6A]/[0.06] blur-[130px]"
+        className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-[#C29C54]/10 blur-[120px]"
       />
 
       <Container>
-        <SectionTitle subtitle={t.subtitle} title={t.title} />
+        <SectionTitle
+          subtitle={t.subtitle}
+          title={t.title}
+        />
 
         <div
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
-          className="relative mx-auto mt-12  sm:mt-16  overflow-hidden rounded-[4px] border border-orange-100 bg-[#15130F] p-6 shadow-[0_20px_60px_rgba(249,115,22,.12)] sm:rounded-[8px] sm:p-10 lg:p-16"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setPaused(false);
+            }
+          }}
+          className={`relative mx-auto mt-8 overflow-hidden rounded-2xl border border-[#C29C54]/20 bg-[#15130F] p-4 shadow-[0_15px_45px_rgba(28,26,23,0.12)] sm:mt-10 sm:p-8 ${
+            items.length === 1
+              ? "max-w-3xl"
+              : "max-w-7xl lg:p-10"
+          }`}
         >
-          {/* Review rail — active card elevated, neighbours peek through */}
-          <div className="grid grid-cols-1 items-stretch gap-4 sm:gap-5 lg:grid-cols-[0.7fr_1.3fr_0.7fr]">
+          {/* Decorative Background */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(194,156,84,0.14),transparent_65%)]"
+          />
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full border border-[#C29C54]/10"
+          />
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full border border-[#C29C54]/10"
+          />
+
+          {/* Testimonial Grid */}
+          <div
+            className={`relative grid grid-cols-1 items-stretch gap-4 sm:gap-5 ${
+              items.length === 1
+                ? "mx-auto w-full max-w-xl"
+                : items.length === 2
+                  ? "lg:grid-cols-[1.2fr_0.8fr]"
+                  : "lg:grid-cols-[0.8fr_1.4fr_0.8fr]"
+            }`}
+          >
+            {/* Previous Review */}
             {prevItem && (
-              <div className="hidden lg:block">
+              <div className="hidden min-w-0 lg:block">
                 <ReviewCard
                   item={prevItem}
-                  onClick={() => setCurrent((current - 1 + items.length) % items.length)}
+                  onClick={goPrevious}
                 />
               </div>
             )}
 
+            {/* Active Review */}
             <AnimatePresence mode="wait">
               <motion.div
-                key={item.id || `${item.name}-${current}`}
-                initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                key={item.id || `${item.name}-${activeIndex}`}
+                initial={{ opacity: 0, y: 12, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -16, scale: 0.98 }}
-                transition={{ duration: 0.35 }}
+                exit={{ opacity: 0, y: -12, scale: 0.98 }}
+                transition={{ duration: 0.3 }}
+                className="min-w-0"
               >
                 <ReviewCard item={item} active />
               </motion.div>
             </AnimatePresence>
 
+            {/* Next Review */}
             {nextItem && (
-              <div className="hidden lg:block">
+              <div className="hidden min-w-0 lg:block">
                 <ReviewCard
                   item={nextItem}
-                  onClick={() => setCurrent((current + 1) % items.length)}
+                  onClick={goNext}
                 />
               </div>
             )}
           </div>
 
+          {/* Navigation */}
           {items.length > 1 && (
-            <div className="mt-8 flex flex-col items-center gap-4 sm:mt-10">
+            <div className="relative mt-6 flex flex-col items-center gap-4 sm:mt-8">
               <div className="flex items-center gap-5">
+
                 <button
-                  onClick={() => setCurrent((p) => (p === 0 ? items.length - 1 : p - 1))}
+                  type="button"
+                  onClick={goPrevious}
                   aria-label="Previous testimonial"
-                  className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em]  transition-colors duration-200 text-[#A8823C]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C29C54]/40 text-[#C29C54] transition-all duration-300 hover:border-[#C29C54] hover:bg-[#C29C54] hover:text-[#15130F] sm:h-11 sm:w-11"
                 >
-                  <LeftOutlined className="text-[10px]" /> Previous
+                  <LeftOutlined />
                 </button>
 
-                <span className="text-xs font-semibold text-[#bbb9b5]">
-                  {String(current + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-lg font-semibold text-[#C29C54]">
+                    {String(activeIndex + 1).padStart(2, "0")}
+                  </span>
+
+                  <span className="text-xs text-[#F2E3C8]/40">
+                    /
+                  </span>
+
+                  <span className="text-xs font-medium text-[#F2E3C8]/60">
+                    {String(items.length).padStart(2, "0")}
+                  </span>
+                </div>
 
                 <button
-                  onClick={() => setCurrent((p) => (p + 1) % items.length)}
+                  type="button"
+                  onClick={goNext}
                   aria-label="Next testimonial"
-                  className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em]  transition-colors duration-200 text-[#A8823C]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C29C54]/40 text-[#C29C54] transition-all duration-300 hover:border-[#C29C54] hover:bg-[#C29C54] hover:text-[#15130F] sm:h-11 sm:w-11"
                 >
-                  Next <RightOutlined className="text-[10px]" />
+                  <RightOutlined />
                 </button>
               </div>
 
-              <div className="flex gap-1.5">
-                {items.map((x, i) => (
+              {/* Pagination Dots */}
+              <div className="flex flex-wrap justify-center gap-1.5">
+                {items.map((review, index) => (
                   <button
-                    key={x.id || `${x.name}-${i}`}
-                    onClick={() => setCurrent(i)}
-                    aria-label={`Show testimonial from ${x.name}`}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      i === current ? "w-6 bg-[#A8823C]" : "w-1.5 bg-[#1C1A17]/15"
-                    }`}
-                  />
+                    key={review.id || `${review.name}-${index}`}
+                    type="button"
+                    onClick={() => setCurrent(index)}
+                    aria-label={`Show testimonial ${index + 1}`}
+                    aria-current={index === activeIndex}
+                    className="flex h-5 items-center"
+                  >
+                    <span
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        index === activeIndex
+                          ? "w-7 bg-[#C29C54]"
+                          : "w-2 bg-[#F2E3C8]/25 hover:bg-[#C29C54]/60"
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
             </div>
           )}
+
+          {/* Bottom Caption */}
+          <div className="relative mt-6 flex items-center justify-center gap-2 text-center">
+            <SafetyCertificateOutlined className="text-sm text-[#C29C54]" />
+
+            <span className="text-[10px] font-medium tracking-wide text-[#F2E3C8]/70 sm:text-xs">
+              Customer experiences · Shared with trust
+            </span>
+          </div>
         </div>
       </Container>
     </section>

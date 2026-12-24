@@ -1,19 +1,13 @@
 import { apiGet, apiPost, apiPut, apiDelete } from "../api/axios";
 import { ENDPOINTS } from "../config/api";
 
-/**
- * Product CRUD -- consumed by src/hooks/useProducts.js.
- * Every function is a plain async/await call against the common axios
- * instance, so it's easy to reuse outside React Query too if needed.
- */
 export const productService = {
-  async getAll(params = {}) {
-    // params: { page, limit, search, category, sort }
-    return apiGet(ENDPOINTS.products.list, { params });
+  async getAll(params = {}, config = {}) {
+    return apiGet(ENDPOINTS.products.list, { ...config, params });
   },
 
-  async getById(id) {
-    return apiGet(ENDPOINTS.products.detail(id));
+  async getById(id, config = {}) {
+    return apiGet(ENDPOINTS.products.detail(id), config);
   },
 
   async create(payload) {
@@ -28,11 +22,12 @@ export const productService = {
     return apiDelete(ENDPOINTS.products.remove(id));
   },
 
-  async getRandom(limit = 8) {
-  return apiGet(ENDPOINTS.products.random, {
-    params: { limit },
-  });
-},
+  async getRandom(limit = 8, config = {}) {
+    return apiGet(ENDPOINTS.products.random, {
+      ...config,
+      params: { limit },
+    });
+  },
 };
 
 export default productService;

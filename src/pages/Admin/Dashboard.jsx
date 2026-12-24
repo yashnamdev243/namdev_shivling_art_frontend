@@ -33,7 +33,7 @@
 
 // import { ROUTES } from "../../config/routes";
 // import { formatCurrency } from "../../utils/format";
-// import { FILE_BASE_URL } from "../../config/api";
+// import { extractList, getFileUrl, PLACEHOLDER_IMAGE } from "../../utils/fileUrl";
 
 // const ACTION_META = {
 //   LOGIN: { label: "Logged in", color: "green" },
@@ -546,7 +546,7 @@ import couponService from "../../services/couponService";
 
 import { ROUTES } from "../../config/routes";
 import { formatCurrency } from "../../utils/format";
-import { FILE_BASE_URL } from "../../config/api";
+import { extractList, getFileUrl, PLACEHOLDER_IMAGE } from "../../utils/fileUrl";
 
 const ACTION_META = {
   LOGIN: { label: "Logged in", color: "green" },
@@ -591,8 +591,7 @@ export default function Dashboard() {
   const { data: productsData, isLoading: loadingProducts } = useProducts({
     limit: 5,
   });
-  const products =
-    productsData?.products || productsData?.data || productsData || [];
+  const products = extractList(productsData, ["products"]);
 
   const { data: activityData, isLoading: activityLoading } = useQuery({
     queryKey: ["dashboard-activity"],
@@ -747,7 +746,7 @@ export default function Dashboard() {
       <div className="mt-6 grid gap-6 sm:mt-8 xl:grid-cols-3">
         {/* Recently added products */}
         <Card
-          className="!rounded-3xl !border-[#1C1A17]/[0.06] !shadow-[0_4px_20px_rgba(28,26,23,0.04)] xl:col-span-2"
+          className="!rounded-3xl !border-[#1C1A17]/[0.06] !shadow-[0_4px_20px_rgba(28,26,23,0.04)] xl:col-span-2 overflow-auto"
           title="Recently Added Products"
           extra={
             <Link
@@ -773,13 +772,16 @@ export default function Dashboard() {
                   className="flex items-center gap-4 rounded-2xl border border-[#1C1A17]/[0.06] p-3 transition-colors duration-200 hover:border-[#D4AF6A]/40"
                 >
                   <img
-                    src={
-                      item.image
-                        ? `${FILE_BASE_URL}/uploads/${item.image}`
-                        : "https://placehold.co/80"
-                    }
+                    src={item.image ? getFileUrl(item.image) : PLACEHOLDER_IMAGE}
+                    onError={(e) => {
+                      if (e.currentTarget.src !== PLACEHOLDER_IMAGE) {
+                        e.currentTarget.src = PLACEHOLDER_IMAGE;
+                      }
+                    }}
+                    loading="lazy"
+                    decoding="async"
                     className="h-14 w-14 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16"
-                    alt=""
+                    alt={item.name || ""}
                   />
                   <div className="min-w-0 flex-1">
                     <h4 className="truncate font-semibold text-[#1C1A17]">
@@ -866,7 +868,7 @@ export default function Dashboard() {
       <div className="mt-6 grid gap-6 sm:mt-8 xl:grid-cols-2">
         <Card
           title="Recent Activity"
-          className="!rounded-3xl !border-[#1C1A17]/[0.06] !shadow-[0_4px_20px_rgba(28,26,23,0.04)]"
+          className="!rounded-3xl !border-[#1C1A17]/[0.06] !shadow-[0_4px_20px_rgba(28,26,23,0.04)] overflow-auto"
           extra={
             <Link
               to="/admin/activity"

@@ -5,7 +5,7 @@
 // import { confirmDelete } from "../../../components/common/ConfirmDialog";
 // import Loader from "../../../components/common/Loader";
 // import { useCategories, useDeleteCategory } from "../../../hooks/useCategories";
-// import { FILE_BASE_URL } from "../../../config/api";
+// import { getFileUrl, PLACEHOLDER_IMAGE } from "../../../utils/fileUrl";
 
 // import { FiPlus, FiEdit2, FiTrash2, FiFolder, FiImage } from "react-icons/fi";
 // import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
@@ -228,7 +228,7 @@ import CategoryFormModal from "../../../components/admin/CategoryFormModal";
 import { confirmDelete } from "../../../components/common/ConfirmDialog";
 import Loader from "../../../components/common/Loader";
 import { useCategories, useDeleteCategory } from "../../../hooks/useCategories";
-import { FILE_BASE_URL } from "../../../config/api";
+import { getFileUrl, PLACEHOLDER_IMAGE } from "../../../utils/fileUrl";
 
 import { FiPlus, FiEdit2, FiTrash2, FiFolder, FiImage } from "react-icons/fi";
 import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
@@ -241,7 +241,13 @@ export default function CategoryList() {
   const { data, isLoading } = useCategories();
   const deleteMutation = useDeleteCategory();
 
-  const categories = data?.categories || data?.data || data || [];
+  const categories = Array.isArray(data?.categories)
+    ? data.categories
+    : Array.isArray(data?.data)
+      ? data.data
+      : Array.isArray(data)
+        ? data
+        : [];
 
   const openCreate = () => {
     setEditingCategory(null);
@@ -325,7 +331,7 @@ export default function CategoryList() {
 
       {isLoading ? (
         <Loader />
-      ) : categories.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#D4AF6A]/30 bg-white py-16 sm:rounded-3xl sm:py-20">
           <Empty
             image={
@@ -338,25 +344,36 @@ export default function CategoryList() {
             description={
               <div>
                 <h3 className="text-lg font-semibold text-[#1C1A17]">
-                  No categories yet
+                  {search ? "No matching categories" : "No categories yet"}
                 </h3>
                 <p className="mt-1 text-[#8A8377]">
-                  Create your first collection to organize your products.
+                  {search
+                    ? "Try a different search term or clear the filter."
+                    : "Create your first collection to organize your products."}
                 </p>
-                <Button
-                  type="primary"
-                  onClick={openCreate}
-                  className="!mt-4 !rounded-xl !border-0 !bg-[#1C1A17] !font-medium !text-[#F2E3C8] hover:!bg-[#2A2620]"
-                >
-                  Add Category
-                </Button>
+                {search ? (
+                  <Button
+                    onClick={() => setSearch("")}
+                    className="!mt-4 !rounded-xl"
+                  >
+                    Clear Search
+                  </Button>
+                ) : (
+                  <Button
+                    type="primary"
+                    onClick={openCreate}
+                    className="!mt-4 !rounded-xl !border-0 !bg-[#1C1A17] !font-medium !text-[#F2E3C8] hover:!bg-[#2A2620]"
+                  >
+                    Add Category
+                  </Button>
+                )}
               </div>
             }
           />
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 sm:gap-7 xl:grid-cols-3">
-          {categories.map((c) => (
+          {filtered.map((c) => (
             <div
               key={c._id || c.id}
               className="group overflow-hidden rounded-2xl border border-[#1C1A17]/[0.06] bg-white shadow-[0_4px_20px_rgba(28,26,23,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_50px_rgba(28,26,23,0.1)] sm:rounded-3xl"
@@ -364,16 +381,15 @@ export default function CategoryList() {
               {/* Image */}
               <div className="relative overflow-hidden">
                 <img
-                  src={
-                    c.image
-                      ? `${FILE_BASE_URL}/uploads/${c.image}`
-                      : "https://placehold.co/600x400"
-                  }
+                  src={c.image ? getFileUrl(c.image) : PLACEHOLDER_IMAGE}
                   alt={c.name}
+                  loading="lazy"
+                  decoding="async"
                   className="h-44 w-full object-cover transition duration-500 group-hover:scale-105 sm:h-56"
                   onError={(e) => {
-                    e.currentTarget.src =
-                      "https://placehold.co/600x400?text=No+Image";
+                    if (e.currentTarget.src !== PLACEHOLDER_IMAGE) {
+                      e.currentTarget.src = PLACEHOLDER_IMAGE;
+                    }
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0E0D0A]/50 via-transparent to-transparent" />

@@ -1,10 +1,16 @@
 import {
-  createContext, useContext, useEffect, useMemo, useRef, useState
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
 } from "react";
 import toast from "react-hot-toast";
+import { useDispatch } from "react-redux";
 import authService from "../services/authService";
 import { STORAGE_KEYS } from "../config/constants";
-import { useDispatch } from "react-redux";
 import { clearWishlist } from "../redux/wishlistSlice";
 
 const UserAuthContext = createContext(null);
@@ -16,12 +22,24 @@ export function UserAuthProvider({ children }) {
   const initializedRef = useRef(false);
   const dispatch = useDispatch();
 
-  const clearSession = () => {
-    localStorage.removeItem(STORAGE_KEYS.token);
-    localStorage.removeItem(STORAGE_KEYS.user);
+  const clearSession = useCallback(() => {
+    try {
+      localStorage.removeItem(STORAGE_KEYS.token);
+      localStorage.removeItem(STORAGE_KEYS.user);
+    } catch {
+      // ignore storage errors
+    }
     setUser(null);
     dispatch(clearWishlist());
-  };
+  }, [dispatch]);
+
+  useEffect(() => {
+    const onExpired = (event) => {
+      if (!event?.detail?.isAdmin) clearSession();
+    };
+    window.addEventListener("auth:expired", onExpired);
+    return () => window.removeEventListener("auth:expired", onExpired);
+  }, [clearSession]);
 
   useEffect(() => {
     if (initializedRef.current) return;
@@ -35,11 +53,15 @@ export function UserAuthProvider({ children }) {
     }
 
     if (stored) {
-      try { setUser(JSON.parse(stored)); }
-      catch { localStorage.removeItem(STORAGE_KEYS.user); }
+      try {
+        setUser(JSON.parse(stored));
+      } catch {
+        localStorage.removeItem(STORAGE_KEYS.user);
+      }
     }
 
-    authService.me()
+    authService
+      .me()
       .then((response) => {
         if (!response?.user) throw new Error("Invalid session.");
         setUser(response.user);
@@ -47,9 +69,9 @@ export function UserAuthProvider({ children }) {
       })
       .catch(clearSession)
       .finally(() => setLoading(false));
-  }, []);
+  }, [clearSession]);
 
-  const saveSession = (response) => {
+  const saveSession = useCallback((response) => {
     if (!response?.token || !response?.user) {
       throw new Error(response?.message || "Authentication failed.");
     }
@@ -58,39 +80,54 @@ export function UserAuthProvider({ children }) {
     setUser(response.user);
     setLoginModalOpen(false);
     return response;
-  };
+  }, []);
 
-  const register = async (payload) => saveSession(await authService.register(payload));
-  const login = async (payload) => saveSession(await authService.login(payload));
-  const updateProfile = async (payload) => {
-  const response = await authService.updateProfile(payload);
-
-  if (!response?.user) {
-    throw new Error(response?.message || "Failed to update profile.");
-  }
-
-  setUser(response.user);
-  localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(response.user));
-
-  return response;
-};
-  const logout = async () => {
-    try {
-      if (localStorage.getItem(STORAGE_KEYS.token)) await authService.logout();
-    } catch {}
-    clearSession();
-    toast.success("Logged out successfully.");
-  };
-
-  const isAuthenticated = Boolean(
-    user && localStorage.getItem(STORAGE_KEYS.token)
+  const register = useCallback(
+    async (payload) => saveSession(await authService.register(payload)),
+    [saveSession],
   );
 
-  const value = useMemo(() => ({
-    user, loading, isAuthenticated,
-    register, login, updateProfile, logout,
-    loginModalOpen, setLoginModalOpen,
-  }), [user, loading, isAuthenticated, loginModalOpen, dispatch]);
+  const login = useCallback(
+    async (payload) => saveSession(await authService.login(payload)),
+    [saveSession],
+  );
+
+  const updateProfile = useCallback(async (payload) => {
+    const response = await authService.updateProfile(payload);
+    if (!response?.user) {
+      throw new Error(response?.message || "Failed to update profile.");
+    }
+    setUser(response.user);
+    localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(response.user));
+    return response;
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      if (localStorage.getItem(STORAGE_KEYS.token)) await authService.logout();
+    } catch {
+      // ignore logout request errors
+    }
+    clearSession();
+    toast.success("Logged out successfully.");
+  }, [clearSession]);
+
+  const isAuthenticated = Boolean(user && localStorage.getItem(STORAGE_KEYS.token));
+
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      isAuthenticated,
+      register,
+      login,
+      updateProfile,
+      logout,
+      loginModalOpen,
+      setLoginModalOpen,
+    }),
+    [user, loading, isAuthenticated, register, login, updateProfile, logout, loginModalOpen],
+  );
 
   return (
     <UserAuthContext.Provider value={value}>

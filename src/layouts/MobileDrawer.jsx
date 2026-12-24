@@ -69,7 +69,6 @@ import {
   RightOutlined,
 } from "@ant-design/icons";
 import { SITE } from "../config/constants";
-import UserMenu from "../components/common/UserMenu";
 import AccountButton from "../components/common/AccountButton";
 
 const NAV_ICONS = {
@@ -178,6 +177,7 @@ export default function MobileDrawer({ open, onClose, navItems }) {
           icon={<WhatsAppOutlined />}
           href={SITE.social.whatsapp}
           target="_blank"
+          rel="noopener noreferrer"
           block
           className="!flex !h-12 !items-center !justify-center !gap-2 !rounded-2xl !border-none !bg-[#123524] !font-medium !text-[#F2E3C8] !shadow-none transition-all duration-200 hover:!bg-[#1A4A33]"
         >

@@ -1,49 +1,31 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { API_BASE_URL, ENDPOINTS } from "../../config/api";
 import { joinApiPath, normalizeHeroSlides } from "./heroSlides";
 
-// The endpoint is public. No customer/admin JWT or extra API-client import is needed.
+export const HERO_SLIDES_QUERY_KEY = ["hero-slides"];
+
 export function useHeroSlides() {
-  const [slides, setSlides] = useState([]);
-  const [status, setStatus] = useState("loading");
+  const endpoint = ENDPOINTS.heroSlides?.list || "/hero-slides";
 
-  useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    const endpoint = ENDPOINTS.heroSlides?.list || "/hero-slides";
+  const { data, isLoading, isError } = useQuery({
+    queryKey: HERO_SLIDES_QUERY_KEY,
+    queryFn: async ({ signal }) => {
+      const response = await fetch(joinApiPath(API_BASE_URL, endpoint), {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        credentials: "omit",
+        signal,
+      });
+      if (!response.ok) throw new Error("Failed to load homepage slides");
+      return normalizeHeroSlides(await response.json());
+    },
+    staleTime: 1000 * 60 * 2, // 2 minutes
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
 
-    async function load() {
-      try {
-        const response = await fetch(joinApiPath(API_BASE_URL, endpoint), {
-          method: "GET",
-          headers: { Accept: "application/json" },
-          credentials: "omit",
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error("Failed to load homepage slides");
-        const result = normalizeHeroSlides(await response.json());
-        if (active) {
-          setSlides(result);
-          setStatus("success");
-        }
-      } catch {
-        if (active) {
-          // Preserve the static image instead of showing a broken/blank homepage.
-          setStatus("error");
-        }
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    load();
-    return () => {
-      active = false;
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, []);
-
-  return { slides, status };
+  return {
+    slides: Array.isArray(data) ? data : [],
+    status: isLoading ? "loading" : isError ? "error" : "success",
+  };
 }

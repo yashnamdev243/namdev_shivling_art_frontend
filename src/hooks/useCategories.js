@@ -4,20 +4,27 @@ import categoryService from "../services/categoryService";
 
 const KEY = "categories";
 
-export function useCategories(filters = {}) {
+export function useCategories(filters = {}, options = {}) {
   return useQuery({
     queryKey: [KEY, filters],
-    queryFn: () => categoryService.getAll(filters),
+    queryFn: ({ signal }) => categoryService.getAll(filters, { signal }),
     staleTime: 1000 * 60 * 10,
+    ...options,
   });
 }
 
-export function useCategory(id) {
+export function useCategory(id, options = {}) {
   return useQuery({
     queryKey: [KEY, id],
-    queryFn: () => categoryService.getById(id),
+    queryFn: ({ signal }) => categoryService.getById(id, { signal }),
     enabled: Boolean(id),
+    ...options,
   });
+}
+
+function invalidateCategoryCaches(queryClient) {
+  queryClient.invalidateQueries({ queryKey: [KEY] });
+  queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
 }
 
 export function useCreateCategory() {
@@ -26,7 +33,7 @@ export function useCreateCategory() {
     mutationFn: (payload) => categoryService.create(payload),
     onSuccess: () => {
       toast.success("Category created");
-      queryClient.invalidateQueries({ queryKey: [KEY] });
+      invalidateCategoryCaches(queryClient);
     },
     onError: (err) => toast.error(err.message || "Failed to create category"),
   });
@@ -38,7 +45,7 @@ export function useUpdateCategory() {
     mutationFn: ({ id, payload }) => categoryService.update(id, payload),
     onSuccess: () => {
       toast.success("Category updated");
-      queryClient.invalidateQueries({ queryKey: [KEY] });
+      invalidateCategoryCaches(queryClient);
     },
     onError: (err) => toast.error(err.message || "Failed to update category"),
   });
@@ -50,7 +57,7 @@ export function useDeleteCategory() {
     mutationFn: (id) => categoryService.remove(id),
     onSuccess: () => {
       toast.success("Category deleted");
-      queryClient.invalidateQueries({ queryKey: [KEY] });
+      invalidateCategoryCaches(queryClient);
     },
     onError: (err) => toast.error(err.message || "Failed to delete category"),
   });

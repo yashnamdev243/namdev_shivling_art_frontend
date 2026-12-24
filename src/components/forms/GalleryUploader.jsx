@@ -15,16 +15,23 @@ export default function GalleryUploader({ value = [], onChange, max = 8 }) {
 
   async function handleFiles(files) {
     const remaining = max - value.length;
-    const toUpload = Array.from(files).slice(0, remaining);
+    const toUpload = Array.from(files || []).slice(0, remaining);
+    if (!toUpload.length) return;
+    let next = [...value];
     for (const file of toUpload) {
       const result = await upload(file);
       if (result?.filename) {
-  onChange?.([...value, result.filename]);
-} else if (result?.url) {
-  const filename = result.url.split("/").pop();
-  onChange?.([...value, filename]);
-}
+        next = [...next, result.filename];
+        onChange?.(next);
+      } else if (result?.url) {
+        const filename = result.url.split("/").pop();
+        if (filename) {
+          next = [...next, filename];
+          onChange?.(next);
+        }
+      }
     }
+    if (inputRef.current) inputRef.current.value = "";
   }
 
   function removeAt(index) {

@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { SITE } from "../../config/constants";
-import { useLanguage } from "../../context/Languagecontext";
+import { useLanguage } from "../../context/LanguageContext";
 
 function absoluteUrl(path = "") {
   const configured = SITE.url && !SITE.url.includes("yourdomain")
@@ -27,7 +27,9 @@ export default function Seo({
   const { language } = useLanguage();
   const fullTitle = title ? (title.includes(SITE.name) ? title : `${title} | ${SITE.name}`) : SITE.name;
   const metaDescription = description || SITE.description;
-  const canonicalUrl = absoluteUrl(path || (typeof window !== "undefined" ? window.location.pathname : ""));
+  const rawPath = path || (typeof window !== "undefined" ? window.location.pathname : "");
+  const cleanPath = rawPath.split("?")[0].split("#")[0];
+  const canonicalUrl = absoluteUrl(cleanPath);
   const socialImage = image ? absoluteUrl(image) : absoluteUrl("/NamdevLogo.webp");
   const schemas = Array.isArray(schema) ? schema : schema ? [schema] : [];
   const gscVerification = import.meta.env.VITE_GSC_VERIFICATION;

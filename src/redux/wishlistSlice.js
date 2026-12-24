@@ -5,7 +5,7 @@ export const fetchWishlist = createAsyncThunk(
   "wishlist/fetchWishlist",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await wishlistService.list();
+      const response = await wishlistService.getAll();
       return response?.items || [];
     } catch (error) {
       return rejectWithValue(error?.message || "Unable to load wishlist.");
@@ -39,15 +39,32 @@ const idOf = (item) => Number(item?._id || item?.id || item?.product_id);
 
 const wishlistSlice = createSlice({
   name: "wishlist",
-  initialState: { items: [], loading: false, error: null },
+  initialState: { items: [], loading: false, status: "idle", error: null },
   reducers: {
-    clearWishlist: (state) => { state.items = []; state.error = null; },
+    clearWishlist: (state) => {
+      state.items = [];
+      state.loading = false;
+      state.status = "idle";
+      state.error = null;
+    },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchWishlist.pending, (state) => { state.loading = true; state.error = null; })
-      .addCase(fetchWishlist.fulfilled, (state, action) => { state.loading = false; state.items = action.payload; })
-      .addCase(fetchWishlist.rejected, (state, action) => { state.loading = false; state.error = action.payload; })
+      .addCase(fetchWishlist.pending, (state) => {
+        state.loading = true;
+        state.status = "loading";
+        state.error = null;
+      })
+      .addCase(fetchWishlist.fulfilled, (state, action) => {
+        state.loading = false;
+        state.status = "succeeded";
+        state.items = action.payload;
+      })
+      .addCase(fetchWishlist.rejected, (state, action) => {
+        state.loading = false;
+        state.status = "failed";
+        state.error = action.payload;
+      })
       .addCase(toggleWishlist.pending, (state) => { state.loading = true; })
       .addCase(toggleWishlist.fulfilled, (state, action) => {
         state.loading = false;

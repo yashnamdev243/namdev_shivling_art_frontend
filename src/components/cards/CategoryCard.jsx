@@ -157,15 +157,13 @@ import { motion } from "framer-motion";
 import { ArrowRightOutlined } from "@ant-design/icons";
 
 import { ROUTES } from "../../config/routes";
-import { getFileUrl } from "../../utils/fileUrl";
+import { getFileUrl, PLACEHOLDER_IMAGE } from "../../utils/fileUrl";
 import { categoryPath } from "../../utils/seo";
 
 export default function CategoryCard({ category }) {
   const name = category?.name || "Category";
 
-  const image = category?.image
-    ? getFileUrl(category.image)
-    : `https://placehold.co/800x600?text=${encodeURIComponent(name)}`;
+  const image = category?.image ? getFileUrl(category.image) : PLACEHOLDER_IMAGE;
 
   return (
     <motion.div
@@ -183,8 +181,11 @@ export default function CategoryCard({ category }) {
             src={image}
             alt={name}
             loading="lazy"
+            decoding="async"
             onError={(e) => {
-              e.currentTarget.src = `https://placehold.co/800x600?text=${encodeURIComponent(name)}`;
+              if (e.currentTarget.src !== PLACEHOLDER_IMAGE) {
+                e.currentTarget.src = PLACEHOLDER_IMAGE;
+              }
             }}
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.08]"
           />

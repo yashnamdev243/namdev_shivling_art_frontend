@@ -7,9 +7,10 @@ import { Toaster } from "react-hot-toast";
 import AppRoutes from "./routes/AppRoutes";
 import { store } from "./app/store";
 import { queryClient } from "./app/queryClient";
-import { LanguageProvider } from "./context/Languagecontext";
+import { LanguageProvider } from "./context/LanguageContext";
 import { UserAuthProvider } from "./context/UserAuthContext";
 import { AdminAuthProvider } from "./context/AdminAuthContext";
+import AutoUpdate from "./components/common/AutoUpdate";
 import { useEffect } from "react";
 import { initAnalytics } from "./utils/analytics";
 
@@ -38,6 +39,7 @@ function App() {
               <UserAuthProvider>
                 <AdminAuthProvider>
                   <AppRoutes />
+                  <AutoUpdate />
                 </AdminAuthProvider>
 
                 <Toaster

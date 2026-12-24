@@ -7,4 +7,4 @@ Disallow: /login
 Disallow: /register
 Disallow: /wishlist
 
-Sitemap: https://yourdomain.example/sitemap.xml
+Sitemap: https://namdevnarmdeshwarshivling.com/sitemap.xml

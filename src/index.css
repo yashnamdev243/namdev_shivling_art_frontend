@@ -338,3 +338,12 @@ h1, h2, h3, h4 {
     top: 24px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
+}

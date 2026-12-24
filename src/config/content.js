@@ -178,7 +178,7 @@ export const SEO_CONTENT = {
 // ---------------------------------------------------------------------------
 export const HERO_CONTENT = {
   en: {
-    badge: "Authentic Narmadeshwar Shivlings",
+    badge: "Original Narmadeshwar Shivlings",
     titleLine1: "Namdev Narmadeshwar",
     titleLine2: "Shivling Art",
     subtitle:

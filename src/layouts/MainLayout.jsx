@@ -1,80 +1,27 @@
-import { Layout } from "antd";
-import { Outlet, useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { useEffect } from "react";
+import { Outlet } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
 import PageLoader from "../components/common/PageLoader";
 import FloatingContactWidget from "../components/common/FloatingContactWidget";
 import AnnouncementBar from "../components/common/AnnouncementBar";
 import BackgroundMusic from "../components/common/BackgroundMusic";
-import AutoUpdate from "../components/common/AutoUpdate";
-
-const { Content } = Layout;
-
-function ScrollToTop() {
-  const { pathname } = useLocation();
-
-  useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  }, [pathname]);
-
-  return null;
-}
 
 export default function MainLayout() {
-  const location = useLocation();
-
   return (
-    //  <Layout className="min-h-screen overflow-x-hidden bg-stone-50">
-    <Layout className="min-h-screen overflow-x-hidden bg-[#FBF7EF]">
-      {/* <FloatingContactWidget /> */}
-
-      <ScrollToTop />
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#FBF7EF]">
       <div className="fixed inset-x-0 top-0 z-50">
         <AnnouncementBar />
         <Header />
       </div>
 
-     <Content className="flex-1 pt-[40px]">
+      <main className="flex-1 pt-[40px]">
         <PageLoader />
-        {/* <AnimatePresence mode="wait"> */}
-        {/* <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -18 }}
-            transition={{
-              duration: 0.35,
-              ease: "easeOut",
-            }} */}
-        <motion.div
-          key={location.pathname}
-          initial={{
-            opacity: 0,
-            y: 12,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
-            duration: 0.25,
-            ease: "easeOut",
-          }}
-        >
-          <Outlet />
-        </motion.div>
-        {/* </AnimatePresence> */}
-      </Content>
+        <Outlet />
+      </main>
 
       <Footer />
       <FloatingContactWidget />
       <BackgroundMusic />
-      <AutoUpdate />
-    </Layout>
+    </div>
   );
 }

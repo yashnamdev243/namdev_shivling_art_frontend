@@ -221,10 +221,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRightOutlined,
-  CaretRightOutlined,
-  LeftOutlined,
-  PauseOutlined,
-  RightOutlined,
   WhatsAppOutlined,
 } from "@ant-design/icons";
 import { FaOm } from "react-icons/fa";
@@ -310,7 +306,7 @@ function StaticHeroImage({ image, mobileImage, alt = "" }) {
         src={image}
         alt={alt}
         loading="eager"
-        fetchpriority="high"
+        fetchPriority="high"
         decoding="async"
         onError={() => {
           if (

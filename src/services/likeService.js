@@ -1,13 +1,8 @@
-import {
-  apiGet,
-  apiPost,
-} from "../api/axios";
-
-import { ENDPOINTS } from "../config/api";
+import { apiGet, apiPost } from "../api/axios";
 
 const likeService = {
-  async getProductLikes(productId) {
-    return apiGet(`/products/${productId}/like`);
+  async getProductLikes(productId, config = {}) {
+    return apiGet(`/products/${productId}/like`, config);
   },
 
   async toggle(productId) {

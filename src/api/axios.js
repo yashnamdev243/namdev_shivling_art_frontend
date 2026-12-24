@@ -26,10 +26,21 @@ function isAdminRequest(config) {
   if (
     url.startsWith("/categories") &&
     ["post", "put", "patch", "delete"].includes(method)
-  )
+  ) {
     return true;
+  }
   if (url.startsWith("/upload") && method !== "get") return true;
   return false;
+}
+
+function defaultMessageForStatus(status, fallback) {
+  if (status === 400) return fallback || "Invalid request. Please check your input.";
+  if (status === 401) return fallback || "Your session has expired. Please login again.";
+  if (status === 403) return fallback || "You do not have permission to perform this action.";
+  if (status === 404) return fallback || "The requested resource was not found.";
+  if (status === 429) return fallback || "Too many requests. Please wait a moment and try again.";
+  if (status >= 500) return fallback || "Server error. Please try again shortly.";
+  return fallback || "Something went wrong. Please try again.";
 }
 
 api.interceptors.request.use((config) => {
@@ -38,7 +49,12 @@ api.interceptors.request.use((config) => {
   const key = isAdminRequest(config)
     ? STORAGE_KEYS.adminToken
     : STORAGE_KEYS.token;
-  const token = localStorage.getItem(key);
+  let token = null;
+  try {
+    token = localStorage.getItem(key);
+  } catch {
+    token = null;
+  }
 
   if (token) {
     config.headers = config.headers || {};
@@ -50,23 +66,39 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Preserve request cancellation semantics for AbortController / React Query.
+    if (axios.isCancel(error) || error?.code === "ERR_CANCELED") {
+      return Promise.reject({ cancelled: true, message: "Request cancelled.", raw: error });
+    }
+
     const config = error?.config || {};
     const status = error?.response?.status;
-    const message =
-      error?.response?.data?.message ||
-      error?.response?.data?.error ||
-      error?.message ||
-      "Something went wrong. Please try again.";
+    const serverMessage =
+      error?.response?.data?.message || error?.response?.data?.error;
+    const isNetworkError = !error?.response && error?.code !== "ECONNABORTED";
+    const isTimeout = error?.code === "ECONNABORTED";
 
-    if (status === 401) {
-      const key = isAdminRequest(config)
-        ? STORAGE_KEYS.adminToken
-        : STORAGE_KEYS.token;
-      const userKey = isAdminRequest(config)
-        ? STORAGE_KEYS.adminUser
-        : STORAGE_KEYS.user;
-      localStorage.removeItem(key);
-      localStorage.removeItem(userKey);
+    const message = isTimeout
+      ? "Request timed out. Please check your connection and try again."
+      : isNetworkError
+        ? "Network error. Please check your internet connection."
+        : defaultMessageForStatus(status, serverMessage || error?.message);
+
+    if (status === 401 && !config?.skipAuth) {
+      const admin = isAdminRequest(config);
+      const key = admin ? STORAGE_KEYS.adminToken : STORAGE_KEYS.token;
+      const userKey = admin ? STORAGE_KEYS.adminUser : STORAGE_KEYS.user;
+      try {
+        localStorage.removeItem(key);
+        localStorage.removeItem(userKey);
+      } catch {
+        // ignore storage errors
+      }
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("auth:expired", { detail: { isAdmin: admin } }),
+        );
+      }
     }
 
     return Promise.reject({ status, message, raw: error });

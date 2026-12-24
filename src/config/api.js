@@ -1,8 +1,16 @@
-export const API_BASE_URL =
-  // import.meta.env.VITE_API_BASE_URL || "https://api.namdevnarmdeshwarshivling.com/api";
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+// export const API_BASE_URL =
+//   import.meta.env.VITE_API_BASE_URL ||
+//   (import.meta.env.PROD
+//     ? "https://api.namdevnarmdeshwarshivling.com/api"
+//     : "http://localhost:5000/api");
 
-export const FILE_BASE_URL = API_BASE_URL.replace(/\/api\/?$/, "");
+// export const FILE_BASE_URL = API_BASE_URL.replace(/\/api\/?$/, "");
+
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL.replace(/\/+$/, "");
+
+export const FILE_BASE_URL =
+  API_BASE_URL.replace(/\/api\/?$/, "");
 
 export const ENDPOINTS = {
   auth: {
@@ -29,6 +37,8 @@ export const ENDPOINTS = {
   wishlist: { list:"/wishlist", toggle:(id) => `/wishlist/${id}` },
   reviews: {
     testimonials:"/reviews/testimonials",
+    mine: (productId) => `/products/${productId}/reviews/me`,
+    update: (reviewId) => `/reviews/${reviewId}`,
     product:(id) => `/reviews/product/${id}`,
     delete:(id) => `/reviews/${id}`,
   },
@@ -50,6 +60,7 @@ export const ENDPOINTS = {
     reviewFeature:(id)=>`/admin/reviews/${id}/feature`,
     wishlists:"/admin/wishlists",
     likes:"/admin/likes",
+    likeDelete: (id) => `/admin/likes/${id}`,
     productLikes:(id)=>`/admin/products/${id}/likes`,
     coupons:"/admin/coupons",
     coupon:(id)=>`/admin/coupons/${id}`,

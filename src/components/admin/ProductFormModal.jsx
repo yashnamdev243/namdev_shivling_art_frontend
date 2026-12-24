@@ -50,24 +50,25 @@ useEffect(() => {
   }
 }, [open, product, form]);
   async function handleSubmit() {
-  try {
-    const values = await form.validateFields();
-    console.log("Submitting:", values);
+    if (saving) return;
+    try {
+      const values = await form.validateFields();
 
-    if (isEdit) {
-      await updateMutation.mutateAsync({
-        id: product._id || product.id,
-        payload: values,
-      });
-    } else {
-      await createMutation.mutateAsync(values);
+      if (isEdit) {
+        await updateMutation.mutateAsync({
+          id: product._id || product.id,
+          payload: values,
+        });
+      } else {
+        await createMutation.mutateAsync(values);
+      }
+
+      onClose();
+    } catch {
+      // Ant Design Form highlights validation errors automatically,
+      // and mutation hooks display API error toasts.
     }
-
-    onClose();
-  } catch (err) {
-    console.log("Validation error:", err.errorFields);
   }
-}
   return (
 //     <Modal
 //       open={open}

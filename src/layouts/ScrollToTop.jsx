@@ -1,14 +1,16 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigationType } from "react-router-dom";
 
-// Scrolls to the top of the page on every route change -- without this,
-// navigating between pages keeps whatever scroll position you were at.
+// Scrolls to top on PUSH/REPLACE route changes while letting the browser
+// restore scroll position when navigating back/forward (POP).
 export default function ScrollToTop() {
   const { pathname } = useLocation();
+  const navigationType = useNavigationType();
 
   useEffect(() => {
+    if (navigationType === "POP") return;
     window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
-  }, [pathname]);
+  }, [pathname, navigationType]);
 
   return null;
 }

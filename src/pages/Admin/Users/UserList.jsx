@@ -67,10 +67,16 @@
 //   );
 // }
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Avatar, Button, Popconfirm, Space, Tooltip } from "antd";
-import { LockOutlined, StopOutlined, UserOutlined } from "@ant-design/icons";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  CheckCircleOutlined,
+  LockOutlined,
+  StopOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 import AdminDataTable, {
   StatusTag,
 } from "../../../components/admin/AdminDataTable";
@@ -78,24 +84,32 @@ import adminUserService from "../../../services/adminUserService";
 
 export default function UserList() {
   const [search, setSearch] = useState("");
+  const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-users", search],
     queryFn: () => adminUserService.listUsers({ search, limit: 100 }),
   });
 
-  const users = data?.users || [];
+  const users = Array.isArray(data?.users) ? data.users : [];
   const statusMutation = useMutation({
     mutationFn: ({ userId, status }) =>
-      adminUserService.updateUserStatus(userId, status),
+      adminUserService.updateStatus(userId, status),
     onSuccess: () => {
+      toast.success("Customer status updated.");
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (err) => {
+      toast.error(err?.message || "Unable to update customer status.");
     },
   });
 
-  const handleStatusChange = (user, status) => {
-    statusMutation.mutate({ userId: user.id, status });
-  };
+  const handleStatusChange = useCallback(
+    (user, status) => {
+      statusMutation.mutate({ userId: user.id, status });
+    },
+    [statusMutation],
+  );
 
   const columns = useMemo(
     () => [
@@ -218,7 +232,7 @@ export default function UserList() {
         },
       },
     ],
-    [],
+    [handleStatusChange],
   );
 
   return (

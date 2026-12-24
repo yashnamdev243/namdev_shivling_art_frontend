@@ -1,64 +1,61 @@
 import { useCallback, useEffect, useState } from "react";
-import { io } from "socket.io-client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import likeService from "../services/likeService";
-import { API_BASE_URL } from "../config/api";
+import { acquireSocket, releaseSocket } from "../services/socket";
 
-const SOCKET_URL = API_BASE_URL.replace(/\/api\/?$/, "");
-
-export default function useProductLike(productId) {
-  const [likeCount, setLikeCount] = useState(0);
-  const [liked, setLiked] = useState(false);
-  const [users, setUsers] = useState([]);
+export default function useProductLike(productId, { realtime = false } = {}) {
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
+  const queryKey = ["product-likes", String(productId || "")];
 
-  const loadLikes = useCallback(async () => {
-    if (!productId) {
-      setLikeCount(0);
-      setLiked(false);
-      setUsers([]);
-      return;
-    }
-
-    try {
-      const response = await likeService.getProductLikes(productId);
-      setLikeCount(Number(response?.likeCount || 0));
-      setLiked(Boolean(response?.liked));
-      setUsers(Array.isArray(response?.users) ? response.users : []);
-    } catch (error) {
-      if (error?.status !== 401) console.error("Unable to load likes:", error);
-    }
-  }, [productId]);
-
-  useEffect(() => { loadLikes(); }, [loadLikes]);
+  const { data, refetch } = useQuery({
+    queryKey,
+    queryFn: ({ signal }) => likeService.getProductLikes(productId, { signal }),
+    enabled: Boolean(productId),
+    staleTime: 1000 * 60, // 1 minute cache across cards & details
+  });
 
   useEffect(() => {
-    if (!productId) return undefined;
-    const socket = io(SOCKET_URL, { transports: ["websocket"] });
+    if (!realtime || !productId) return undefined;
+
+    const socket = acquireSocket();
     socket.emit("product:join", productId);
 
-    socket.on("product:likes", (data) => {
-      if (String(data?.productId) !== String(productId)) return;
-      setLikeCount(Number(data?.likeCount || 0));
-      if (typeof data?.liked === "boolean") setLiked(data.liked);
-      if (Array.isArray(data?.users)) setUsers(data.users);
-    });
+    const handleLikes = (payload) => {
+      if (String(payload?.productId) !== String(productId)) return;
+      queryClient.setQueryData(queryKey, (prev) => ({
+        ...(prev || {}),
+        likeCount: Number(payload?.likeCount ?? prev?.likeCount ?? 0),
+        // Preserve the current user's personal `liked` state so another user's
+        // broadcast never flips this user's button.
+        liked: Boolean(prev?.liked),
+        users: Array.isArray(payload?.users) ? payload.users : prev?.users || [],
+      }));
+    };
+
+    socket.on("product:likes", handleLikes);
 
     return () => {
+      socket.off("product:likes", handleLikes);
       socket.emit("product:leave", productId);
-      socket.disconnect();
+      releaseSocket();
     };
-  }, [productId]);
+  }, [realtime, productId, queryClient]);
 
   const toggleLike = useCallback(async () => {
     if (!productId || loading) return null;
     try {
       setLoading(true);
       const response = await likeService.toggle(productId);
-      setLiked(Boolean(response?.liked));
-      setLikeCount(Number(response?.likeCount || 0));
-      setUsers(Array.isArray(response?.users) ? response.users : []);
-      toast.success(response?.message || (response?.liked ? "Product liked." : "Like removed."));
+      queryClient.setQueryData(queryKey, {
+        likeCount: Number(response?.likeCount || 0),
+        liked: Boolean(response?.liked),
+        users: Array.isArray(response?.users) ? response.users : [],
+      });
+      toast.success(
+        response?.message || (response?.liked ? "Product liked." : "Like removed."),
+      );
       return response;
     } catch (error) {
       toast.error(error?.message || "Unable to update like.");
@@ -66,7 +63,14 @@ export default function useProductLike(productId) {
     } finally {
       setLoading(false);
     }
-  }, [productId, loading]);
+  }, [productId, loading, queryClient]);
 
-  return { liked, likeCount, users, loading, toggleLike, refreshLikes: loadLikes };
+  return {
+    liked: Boolean(data?.liked),
+    likeCount: Number(data?.likeCount || 0),
+    users: Array.isArray(data?.users) ? data.users : [],
+    loading,
+    toggleLike,
+    refreshLikes: refetch,
+  };
 }
